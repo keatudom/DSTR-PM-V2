@@ -7,9 +7,13 @@
 // ============================================================
 import type { Env } from './env.ts';
 import { verifyToken, type TokenPayload } from './auth.ts';
+import { parseClientSid, clientGenValid } from './client_access.ts';
 
 // action ที่เปิดตลอด (health-check / login) แม้ปิด anonymous read แล้ว
-export const ALWAYS_OPEN = new Set<string>(['ping', 'login', 'login_google', 'get_me']);
+export const ALWAYS_OPEN = new Set<string>(['ping', 'login', 'login_google', 'get_me',
+  // ประตูเจ้าบ้าน (2026-12-22): แลกรหัสเข้าบ้านเป็นบัตรผ่าน — ต้องเปิดเพราะยังไม่มีบัตรผ่านตอนเรียก
+  'client_login',
+]);
 
 // ── 🔒 action ที่ "ต้องมีบัตรผ่านเสมอ" แม้ ALLOW_ANON_READ จะยังเปิดอยู่ ──
 //
@@ -44,14 +48,20 @@ export const TOKEN_REQUIRED = new Set<string>([
   '_run_line_digest', '_run_ops_digest', '_run_weekly_digest',
   // เสียเงินค่า AI ทุกครั้งที่กด
   'generate_content',
+  // 🏠 หน้าเจ้าบ้าน (2026-12-22) — เดิมเรียกได้โดยไม่ล็อกอิน แค่ส่ง role:'client' มาเอง
+  //    (client_get_payments = ตัวเลขเงินของบ้าน) → ตอนนี้ต้องมีบัตรผ่าน (เจ้าบ้าน หรือ พนักงาน Google) เท่านั้น
+  'client_get_overview', 'client_get_photos', 'client_get_milestones', 'client_get_payments',
+  'client_get_home',
+  'client_photo_add', 'client_photo_update', 'client_photo_remove',
+  'client_access_get', 'client_access_create', 'client_access_revoke',
 ]);
 
 // client เรียกได้เฉพาะ whitelist (Code.js:242)
+// ⚠️ 2026-12-22: เหลือแค่หน้าเจ้าบ้านใหม่ — ตัด client_get_milestones/payments (ตัวเลขเงิน) ออก
+//    ตามมติ "เจ้าบ้านไม่เห็นเงินอะไรเลย" (2026-07-18) · overview/photos เดิมก็ไม่ได้ใช้แล้ว
 export const CLIENT_ALLOWED_ACTIONS = new Set<string>([
-  'client_get_overview',
-  'client_get_photos',
-  'client_get_milestones',
-  'client_get_payments',
+  'client_get_home',
+  'client_login',
   'ping',
   'login',
 ]);
@@ -175,6 +185,8 @@ addCap('READ', [
   'get_qc_criteria', 'get_qc_inspections', 'get_qc_inspection', 'get_qc_trash', 'qc_summary',
   // มุมมองเจ้าบ้าน — บทบาท client ผ่านทาง CLIENT_ALLOWED_ACTIONS อยู่แล้ว (เช็คก่อนถึงตารางนี้)
   'client_get_overview', 'client_get_photos', 'client_get_milestones', 'client_get_payments',
+  // หน้าเจ้าบ้านใหม่ — ทีมงานทุกบทบาทเปิด "พรีวิว" ได้ (เห็นเท่าที่เจ้าบ้านเห็น ไม่มีเงิน)
+  'client_get_home',
 ]);
 addCap('OPS', [
   'create_checkin',                              // ลงเวลาตัวเอง = งานหน้าไซต์
@@ -186,6 +198,11 @@ addCap('MANAGE', [
   'delete_qc_inspection', 'restore_qc_inspection',
 ]);
 addCap('FINANCE', ['create_payment', 'update_payment_info']);
+// 🏠 หน้าเจ้าบ้าน: คัดรูป + ออก/ยกเลิกรหัสเข้าบ้าน = เรื่องภาพลักษณ์ต่อลูกค้า → ระดับหัวหน้า (เหมือน set_photo_consent)
+addCap('MANAGE', [
+  'client_photo_add', 'client_photo_update', 'client_photo_remove',
+  'client_access_get', 'client_access_create', 'client_access_revoke',
+]);
 addCap('ADMIN', [
   'delete_project',                              // ลบโครงการถาวร
   // สั่งยิงรายงานเข้ากลุ่ม LINE ของบริษัทด้วยมือ — ไม่ใช่ของที่ใครก็กดได้
@@ -244,6 +261,9 @@ export async function authorize(
   action: string,
   p: Record<string, unknown>,
 ): Promise<AuthResult> {
+  // ประตูเจ้าบ้าน: ไม่ต้องดูบัตรผ่านเลย — บัตรเก่าที่หมดอายุค้างในเครื่องต้องไม่ขวางการล็อกอินใหม่
+  if (action === 'client_login') return { actor: null };
+
   const token = (p.auth_token || p.token) as string | undefined;
 
   if (!token) {
@@ -256,6 +276,7 @@ export async function authorize(
     if (TOKEN_REQUIRED.has(action)) {
       throw new Error('ต้องเข้าสู่ระบบด้วยบัญชี Google ก่อนจึงจะทำรายการนี้ได้');
     }
+    if (ALWAYS_OPEN.has(action)) return { actor: null };
     requireRole(action, p.role as string | undefined);
     return { actor: null };
   }
@@ -271,6 +292,22 @@ export async function authorize(
   if (role === 'client') {
     if (!CLIENT_ALLOWED_ACTIONS.has(action)) {
       throw new Error('Access denied: client ทำ ' + action + ' ไม่ได้');
+    }
+    // 🔒 เจ้าบ้านเห็นได้แค่บ้านของตัวเอง — "ทับ" project_id ด้วยค่าที่เซิร์ฟเวอร์รู้ ไม่เชื่อหน้าเว็บ
+    const cs = parseClientSid(payload.sid);
+    if (cs) {
+      // บัตรผ่านจากรหัสเข้าบ้าน: รุ่นต้องตรงกับรหัสปัจจุบัน (สร้างใหม่/ปิดสิทธิ์ = บัตรเก่าใช้ไม่ได้)
+      if (!(await clientGenValid(env, cs.pid, cs.gen))) {
+        throw new Error('ลิงก์เข้าบ้านนี้ถูกยกเลิกแล้ว — ขอลิงก์ใหม่จากทีมงาน');
+      }
+      p.project_id = cs.pid;
+    } else {
+      // เจ้าบ้านที่ล็อกอินด้วย Google (มีชื่อในตารางพนักงาน บทบาท client) → ผูกโครงการผ่าน project_staff
+      const allowed = await userProjectIds(env, payload.sid);
+      if (!allowed.length) throw new Error('บัญชีนี้ยังไม่ได้ผูกกับบ้านหลังใด — ติดต่อทีมงาน');
+      const want = String(p.project_id || '');
+      if (want && allowed.indexOf(want) === -1) throw new Error('ไม่มีสิทธิ์ดูโครงการนี้');
+      p.project_id = want || allowed[0];
     }
     return { actor: payload };
   }
