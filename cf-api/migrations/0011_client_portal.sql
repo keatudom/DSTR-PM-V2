@@ -39,6 +39,14 @@ CREATE TABLE client_photos (
   sort        INTEGER DEFAULT 0,
   added_by    TEXT,
   added_at    TEXT,
-  removed_at  TEXT
+  removed_at  TEXT,
+  is_cover    INTEGER DEFAULT 0   -- 1 = ภาพปกหน้าเจ้าบ้าน (มีได้ 1 รูปต่อโครงการ · ไม่มี = ใช้ภาพล่าสุด)
 );
 CREATE INDEX idx_client_photos_proj ON client_photos (project_id, room);
+
+-- กันเดารหัสรัวๆ: นับครั้งที่กรอกผิดต่อ IP ในช่วง 15 นาที (เกิน 20 ครั้ง = พักก่อน)
+CREATE TABLE client_login_fails (
+  ip           TEXT PRIMARY KEY,
+  fails        INTEGER NOT NULL DEFAULT 0,
+  window_start TEXT
+);

@@ -15,7 +15,7 @@ import { issueToken } from '../src/lib/auth.ts';
 import {
   generateCode, normalizeCode, formatCode, parseClientSid, clientSid, hashCode, CODE_ALPHABET,
 } from '../src/lib/client_access.ts';
-import { buildRooms, greetingName, OTHER_ROOM } from '../src/modules/client_portal.ts';
+import { buildRooms, greetingName, OTHER_ROOM, clientPhotoAdd, clientAccessCreate, clientAccessRevoke, clientPhotoRemove } from '../src/modules/client_portal.ts';
 
 const SECRET = 'test-secret-client-portal';
 
@@ -188,4 +188,11 @@ test('ชื่อทักเจ้าบ้าน: ตั้งเอง > ช
   assert.equal(greetingName('คุณนัชชา', ''), 'คุณนัชชา');
   assert.equal(greetingName('x (คุณโบว์)', '{"client_display_name":"คุณโบว์และครอบครัว"}'), 'คุณโบว์และครอบครัว');
   assert.equal(greetingName(null, '{bad json'), '');
+});
+
+test('🔒 คำสั่งฝั่งทีมงานต้องระบุโครงการเอง — ไม่ตกไปเป็นบ้านคุณโบว์ (Codex ข้อ 2)', async () => {
+  const env = fakeEnv({});
+  for (const fn of [clientPhotoAdd, clientAccessCreate, clientAccessRevoke, clientPhotoRemove]) {
+    await assert.rejects(fn(env, { room: 'x', id: 'CP-1', source_ids: ['daily:1'] }), /project_id/, fn.name);
+  }
 });

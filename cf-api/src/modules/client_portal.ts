@@ -22,7 +22,7 @@ import type { Env } from '../lib/env.ts';
 import type { TokenPayload } from '../lib/auth.ts';
 import { issueToken } from '../lib/auth.ts';
 import { roleHasCap } from '../lib/authz.ts';
-import { queryAll, queryFirst, exec, pidOf, projectScope, fmtDate } from '../lib/db.ts';
+import { queryAll, queryFirst, exec, projectScope, fmtDate } from '../lib/db.ts';
 import { nowStr } from '../lib/time.ts';
 import { getGallery } from './gallery.ts';
 import {
@@ -124,6 +124,15 @@ export function greetingName(client: unknown, settingsJson: unknown): string {
   return m ? m[1].trim() : c;
 }
 
+// ⚠️ คำสั่งฝั่งทีมงานต้อง "ระบุโครงการเอง" เสมอ — ห้ามใช้ pidOf() ที่ตกไปเป็น bow-house
+//    เหตุ (Codex ตรวจเจอ 2026-12-22): authz ตรวจขอบเขตโครงการเฉพาะตอนมี project_id
+//    ถ้า PM ของบ้าน A ไม่ส่ง project_id → ผ่าน authz แล้ว handler ไปแก้บ้านคุณโบว์แทน
+function requirePid(p: Record<string, unknown>): string {
+  const pid = String(p.project_id ?? '').trim();
+  if (!pid) throw new Error('ต้องระบุโครงการ (project_id)');
+  return pid;
+}
+
 function actorOf(p: Record<string, unknown>): TokenPayload | null {
   return (p.__actor as TokenPayload) || null;
 }
@@ -132,17 +141,50 @@ function actorName(p: Record<string, unknown>): string {
   return a ? String(a.name || a.email || a.sid || '') : '';
 }
 
+// ── กันเดารหัสรัวๆ (rate limit) ──────────────────────────────
+//   รหัส 8 ตัว = 31^8 ≈ 8.5 แสนล้านแบบ เดาสุ่มแทบไม่มีทาง แต่ก็ไม่ปล่อยให้ยิงไม่จำกัด
+//   กรอกผิดเกิน FAIL_MAX ครั้งใน 15 นาทีจาก IP เดียว → พักจนครบช่วง (ไม่บอกว่ารหัสไหนมีจริง)
+const FAIL_MAX = 20;
+const FAIL_WINDOW_MS = 15 * 60 * 1000;
+async function assertNotThrottled(env: Env, ip: string): Promise<void> {
+  if (!ip) return;
+  const r = await queryFirst<{ fails: number; window_start: string }>(
+    env, 'SELECT fails, window_start FROM client_login_fails WHERE ip = ?', ip,
+  ).catch(() => null);
+  if (!r) return;
+  const start = Date.parse(String(r.window_start || ''));
+  if (Number.isFinite(start) && Date.now() - start < FAIL_WINDOW_MS && Number(r.fails) >= FAIL_MAX) {
+    throw new Error('กรอกรหัสผิดหลายครั้งเกินไป — รอ 15 นาทีแล้วลองใหม่ หรือเปิดจากลิงก์ที่ทีมงานส่งให้');
+  }
+}
+async function noteFail(env: Env, ip: string): Promise<void> {
+  if (!ip) return;
+  const now = new Date().toISOString();
+  const cutoff = new Date(Date.now() - FAIL_WINDOW_MS).toISOString();
+  // ช่วงเก่าหมดอายุ → เริ่มนับใหม่ · ยังอยู่ในช่วง → +1 (คำสั่งเดียว ไม่มีจังหวะแทรก)
+  await exec(
+    env,
+    `INSERT INTO client_login_fails (ip, fails, window_start) VALUES (?, 1, ?)
+     ON CONFLICT(ip) DO UPDATE SET
+       fails = CASE WHEN client_login_fails.window_start < ? THEN 1 ELSE client_login_fails.fails + 1 END,
+       window_start = CASE WHEN client_login_fails.window_start < ? THEN excluded.window_start ELSE client_login_fails.window_start END`,
+    ip, now, cutoff, cutoff,
+  ).catch(() => { /* นับไม่ได้ก็ไม่ขวางการล็อกอิน */ });
+}
+
 // ── client_login ─────────────────────────────────────────────
 export async function clientLogin(env: Env, p: Record<string, unknown>): Promise<unknown> {
   const code = normalizeCode(p.code);
   const fail = 'รหัสเข้าบ้านไม่ถูกต้อง หรือถูกยกเลิกแล้ว — ตรวจสอบรหัสอีกครั้ง หรือขอรหัสใหม่จากทีมงาน';
-  if (code.length !== CODE_LEN) throw new Error(fail);
+  const ip = String(p.__ip || '').slice(0, 64);
+  await assertNotThrottled(env, ip);
+  if (code.length !== CODE_LEN) { await noteFail(env, ip); throw new Error(fail); }
 
   const hash = await hashCode(code, env.AUTH_SECRET);
   const row = await queryFirst<{ project_id: string; gen: number }>(
     env, 'SELECT project_id, gen FROM client_access WHERE code_hash = ? AND active = 1', hash,
   );
-  if (!row) throw new Error(fail);
+  if (!row) { await noteFail(env, ip); throw new Error(fail); }
 
   const proj = await queryFirst<{ name: string; client: string; settings: string }>(
     env, 'SELECT name, client, settings FROM projects WHERE project_id = ?', row.project_id,
@@ -163,10 +205,11 @@ export async function clientLogin(env: Env, p: Record<string, unknown>): Promise
 }
 
 // ── client_get_home ──────────────────────────────────────────
-interface PhotoOut { id: string; url: string; caption: string; date: string }
+interface PhotoOut { id: string; url: string; caption: string; date: string; cover?: true }
 
 export async function clientGetHome(env: Env, p: Record<string, unknown>): Promise<unknown> {
-  const pid = pidOf(p);
+  // เจ้าบ้าน: authz เขียน project_id ทับด้วยบ้านในบัตรผ่านแล้ว · ทีมงาน: ต้องระบุเอง (Codex รอบ 2)
+  const pid = requirePid(p);
   const actor = actorOf(p);
   const isStaff = !!actor && actor.role !== 'client';
 
@@ -181,35 +224,23 @@ export async function clientGetHome(env: Env, p: Record<string, unknown>): Promi
   const rooms = buildRooms(ffs, tasks);
 
   // 1) อัลบั้มที่ทีมงานคัด
-  const curated = await queryAll<{ id: string; room: string; url: string; caption: string; taken_date: string; source_id: string }>(
+  const curated = await queryAll<{ id: string; room: string; url: string; caption: string; taken_date: string; source_id: string; is_cover: number }>(
     env,
-    `SELECT id, room, url, caption, taken_date, source_id FROM client_photos
+    `SELECT id, room, url, caption, taken_date, source_id, is_cover FROM client_photos
       WHERE project_id = ? AND removed_at IS NULL
       ORDER BY sort ASC, taken_date DESC, added_at DESC`,
     pid,
   );
 
-  // 2) รูปหลักฐานงานที่ถูกติ๊ก "ให้เจ้าบ้านเห็น" ไว้แต่เดิม (task_photos.client_visible) → เข้าห้องตามชิ้นงาน
-  const roomOfFF: Record<string, string> = {};
-  for (const r of rooms) for (const c of r.ff_codes) roomOfFF[c] = r.name;
-  const tpScope = projectScope(pid, 'tp.project_id');
-  const legacy = await queryAll<{ photo_id: string; url: string; caption: string; uploaded_at: string; ff_code: string }>(
-    env,
-    `SELECT tp.photo_id, tp.url, tp.caption, tp.uploaded_at, t.ff_code FROM task_photos tp
-       LEFT JOIN tasks t ON t.id = tp.task_id
-      WHERE ${tpScope.sql} AND tp.client_visible IN ('TRUE', 'true', '1')
-        AND tp.url IS NOT NULL AND tp.url <> ''`,
-    ...tpScope.binds,
-  );
+  // ⚠️ ไม่ดึง task_photos.client_visible (ทางเก่า) แล้ว — Codex ตรวจเจอ 2026-12-22:
+  //    รูปทางนั้นไม่ผ่านการคัดของหัวหน้า และ caption เป็นบันทึกภายในได้ → เจ้าบ้านเห็นเฉพาะอัลบั้มที่คัดแล้วเท่านั้น
 
   const photosBy: Record<string, PhotoOut[]> = {};
   const push = (room: string, ph: PhotoOut) => { (photosBy[room] ||= []).push(ph); };
   for (const c of curated) {
-    push(String(c.room), { id: String(c.id), url: String(c.url), caption: String(c.caption || ''), date: fmtDate(c.taken_date) });
-  }
-  for (const l of legacy) {
-    const room = roomOfFF[String(l.ff_code || '')] || OTHER_ROOM;
-    push(room, { id: 'tp:' + String(l.photo_id), url: String(l.url), caption: String(l.caption || ''), date: fmtDate(l.uploaded_at) });
+    const ph: PhotoOut = { id: String(c.id), url: String(c.url), caption: String(c.caption || ''), date: fmtDate(c.taken_date) };
+    if (Number(c.is_cover) === 1) ph.cover = true;
+    push(String(c.room), ph);
   }
 
   // ห้องที่มีรูปแต่ไม่มีชิ้นงานแล้ว (เช่นเปลี่ยนชื่อพื้นที่) → ยังโชว์รูป แต่ไม่มี %
@@ -266,7 +297,7 @@ function newPhotoId(): string {
 }
 
 export async function clientPhotoAdd(env: Env, p: Record<string, unknown>): Promise<unknown> {
-  const pid = pidOf(p);
+  const pid = requirePid(p);
   const room = String(p.room ?? '').trim();
   if (!room) throw new Error('ต้องระบุห้อง');
   if (!(await projectRoomNames(env, pid)).has(room)) throw new Error('ไม่พบห้องนี้ในโครงการ: ' + room);
@@ -308,7 +339,7 @@ export async function clientPhotoAdd(env: Env, p: Record<string, unknown>): Prom
 }
 
 export async function clientPhotoUpdate(env: Env, p: Record<string, unknown>): Promise<unknown> {
-  const pid = pidOf(p);
+  const pid = requirePid(p);
   const id = String(p.id ?? '');
   if (!id) throw new Error('ต้องระบุรูป');
   const row = await queryFirst<{ id: string }>(
@@ -325,11 +356,17 @@ export async function clientPhotoUpdate(env: Env, p: Record<string, unknown>): P
     if (!(await projectRoomNames(env, pid)).has(room)) throw new Error('ไม่พบห้องนี้ในโครงการ: ' + room);
     await exec(env, 'UPDATE client_photos SET room = ? WHERE id = ? AND project_id = ?', room, id, pid);
   }
+  // ภาพปก: มีได้รูปเดียวต่อโครงการ → ล้างของเดิมแล้วตั้งรูปนี้ (cover=false = กลับไปใช้ภาพล่าสุด)
+  if (p.cover !== undefined) {
+    const on = p.cover === true || p.cover === 'true' || p.cover === 1 || p.cover === '1';
+    await exec(env, 'UPDATE client_photos SET is_cover = 0 WHERE project_id = ? AND is_cover = 1', pid);
+    if (on) await exec(env, 'UPDATE client_photos SET is_cover = 1 WHERE id = ? AND project_id = ?', id, pid);
+  }
   return { ok: true };
 }
 
 export async function clientPhotoRemove(env: Env, p: Record<string, unknown>): Promise<unknown> {
-  const pid = pidOf(p);
+  const pid = requirePid(p);
   const id = String(p.id ?? '');
   if (!id) throw new Error('ต้องระบุรูป');
   const r = await exec(
@@ -341,7 +378,7 @@ export async function clientPhotoRemove(env: Env, p: Record<string, unknown>): P
 
 // ── รหัสเข้าบ้าน (ทีมงาน) ─────────────────────────────────────
 export async function clientAccessGet(env: Env, p: Record<string, unknown>): Promise<unknown> {
-  const pid = pidOf(p);
+  const pid = requirePid(p);
   const row = await queryFirst<Record<string, unknown>>(env, 'SELECT * FROM client_access WHERE project_id = ?', pid);
   if (!row) return { exists: false, active: false };
   return {
@@ -356,29 +393,29 @@ export async function clientAccessGet(env: Env, p: Record<string, unknown>): Pro
 }
 
 export async function clientAccessCreate(env: Env, p: Record<string, unknown>): Promise<unknown> {
-  const pid = pidOf(p);
+  const pid = requirePid(p);
   const proj = await queryFirst<{ project_id: string }>(env, 'SELECT project_id FROM projects WHERE project_id = ?', pid);
   if (!proj) throw new Error('ไม่พบโครงการนี้');
 
   const code = generateCode();
   const hash = await hashCode(code, env.AUTH_SECRET);
-  const cur = await queryFirst<{ gen: number }>(env, 'SELECT gen FROM client_access WHERE project_id = ?', pid);
-  const gen = (cur ? Number(cur.gen) || 0 : 0) + 1;
+  // รุ่นใหม่ = รุ่นเดิม + 1 "ในคำสั่ง SQL เดียว" (atomic) — Codex ตรวจเจอ 2026-12-22:
+  //   เดิมอ่าน gen มาบวกใน JS → กดสร้าง 2 ครั้งพร้อมกันได้รุ่นเดียวกัน บัตรผ่านของรหัสแรกยังใช้ได้
   await exec(
     env,
     `INSERT INTO client_access (project_id, code_hash, code_hint, gen, active, created_at, created_by, last_login_at, login_count)
-     VALUES (?, ?, ?, ?, 1, ?, ?, NULL, 0)
+     VALUES (?, ?, ?, 1, 1, ?, ?, NULL, 0)
      ON CONFLICT(project_id) DO UPDATE SET
-       code_hash = excluded.code_hash, code_hint = excluded.code_hint, gen = excluded.gen, active = 1,
+       code_hash = excluded.code_hash, code_hint = excluded.code_hint, gen = client_access.gen + 1, active = 1,
        created_at = excluded.created_at, created_by = excluded.created_by, last_login_at = NULL, login_count = 0`,
-    pid, hash, code.slice(-2), gen, nowStr(), actorName(p),
+    pid, hash, code.slice(-2), nowStr(), actorName(p),
   );
   // ⚠️ รหัสจริงออกจากเซิร์ฟเวอร์ "ครั้งเดียว" ตรงนี้ — ไม่ได้เก็บไว้ที่ไหน
-  return { ok: true, code: formatCode(code), raw_code: code, gen };
+  return { ok: true, code: formatCode(code) };
 }
 
 export async function clientAccessRevoke(env: Env, p: Record<string, unknown>): Promise<unknown> {
-  const pid = pidOf(p);
+  const pid = requirePid(p);
   await exec(env, 'UPDATE client_access SET active = 0, gen = gen + 1 WHERE project_id = ?', pid);
   return { ok: true };
 }

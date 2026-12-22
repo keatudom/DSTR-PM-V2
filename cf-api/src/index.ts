@@ -93,6 +93,8 @@ app.all('*', async (c) => {
     params.__actor = auth.actor;
     // ร้อย executionCtx ให้ handler ยิง LINE/Gemini แบบ waitUntil (ไม่ให้ผู้ใช้รอ — BLUEPRINT §4)
     params.__ctx = c.executionCtx;
+    // IP ผู้เรียก (Cloudflare ใส่ให้) — ประตูเจ้าบ้านใช้นับครั้งที่กรอกรหัสผิด กันเดารหัสรัวๆ
+    params.__ip = c.req.header('CF-Connecting-IP') || '';
     const data = await route(env, action, params);
     result = wrapResult(action, data);
   } catch (err) {
