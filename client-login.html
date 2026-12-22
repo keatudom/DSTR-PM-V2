@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ติดตามบ้านของคุณ · DESIGNTERIOR</title>
+<meta name="description" content="ติดตามความคืบหน้างานบิ้วอินบ้านของคุณ แบบเรียลไทม์ จากทีมงาน Designterior">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/design-system.css">
+<meta name="theme-color" content="#0f172a">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+  /* ============================================================
+     ประตูเจ้าบ้าน (Client Portal gate) — 2026-12-22
+     ทำนองเดียวกับหน้าล็อกอินทีมงาน (slate-900 → blue-700) แต่ให้ความรู้สึก "บ้าน" มากกว่า "ระบบ"
+     ============================================================ */
+  html, body { height: 100%; }
+  body { min-height: 100vh; background: #0b1120; color: #fff; overflow-x: hidden; }
+
+  .gate { position: relative; min-height: 100vh; display: grid; grid-template-columns: 1.15fr 1fr; }
+
+  /* ── ฝั่งซ้าย: ภาพบรรยากาศแบบพิมพ์เขียว ── */
+  .gate-art {
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(1200px 600px at 20% 10%, rgba(37,99,235,.35), transparent 60%),
+      radial-gradient(900px 500px at 90% 100%, rgba(14,165,233,.18), transparent 60%),
+      linear-gradient(160deg, #0f172a 0%, #0b1120 55%, #111c3a 100%);
+    padding: clamp(28px, 5vw, 64px);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .gate-art::before {           /* เส้นตารางพิมพ์เขียว */
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(148,163,184,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px),
+      linear-gradient(rgba(148,163,184,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148,163,184,.035) 1px, transparent 1px);
+    background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+    mask-image: radial-gradient(ellipse at 40% 45%, #000 30%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse at 40% 45%, #000 30%, transparent 78%);
+  }
+  .wordmark { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; }
+  .wordmark-mark {
+    width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
+    backdrop-filter: blur(6px);
+  }
+  .wordmark-mark i { width: 20px; height: 20px; color: #fff; }
+  .wordmark-text { font-family: 'Inter', sans-serif; font-weight: 600; letter-spacing: .32em; font-size: 13px; }
+  .wordmark-sub { display: block; font-weight: 400; letter-spacing: .08em; font-size: 11px; color: rgba(255,255,255,.55); margin-top: 2px; }
+
+  .art-center { position: relative; z-index: 1; max-width: 520px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #93c5fd;
+    padding: 6px 12px; border-radius: 999px; background: rgba(59,130,246,.12); border: 1px solid rgba(147,197,253,.22);
+  }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 0 rgba(52,211,153,.6); animation: pulse 2s infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(52,211,153,.55); } 70% { box-shadow: 0 0 0 9px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
+  .art-title { font-size: clamp(2rem, 3.6vw, 3.1rem); line-height: 1.22; font-weight: 600; color: #fff; margin: 22px 0 16px; letter-spacing: -.01em; }
+  .art-title em { font-style: normal; background: linear-gradient(90deg, #93c5fd, #e0f2fe); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .art-lead { color: rgba(255,255,255,.68); font-size: 1.05rem; line-height: 1.75; max-width: 460px; }
+
+  .art-feats { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 560px; }
+  .feat { padding: 14px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); }
+  .feat i { width: 18px; height: 18px; color: #93c5fd; }
+  .feat b { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; color: #fff; }
+  .feat span { display: block; font-size: 12px; color: rgba(255,255,255,.55); margin-top: 2px; line-height: 1.5; }
+
+  /* วงแหวนความคืบหน้าตกแต่ง (สื่อว่า "ดูความคืบหน้าได้") */
+  .art-ring { position: absolute; right: -150px; top: 24%; transform: translateY(-50%); width: 380px; height: 380px; opacity: .5; pointer-events: none; }
+  .art-ring circle { fill: none; stroke-linecap: round; }
+
+  /* ── ฝั่งขวา: ฟอร์ม ── */
+  .gate-form { background: #fff; color: var(--color-slate-800); display: flex; align-items: center; justify-content: center; padding: clamp(28px, 5vw, 64px); }
+  .form-box { width: 100%; max-width: 380px; }
+  .form-icon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--color-slate-900); color: #fff; box-shadow: 0 10px 24px -10px rgba(15,23,42,.55); }
+  .form-icon i { width: 24px; height: 24px; }
+  .form-title { font-size: 1.6rem; margin: 22px 0 6px; color: var(--color-slate-900); }
+  .form-lead { color: var(--color-slate-500); line-height: 1.7; font-size: .95rem; }
+
+  .code-label { display: block; font-size: 13px; font-weight: 600; color: var(--color-slate-700); margin: 28px 0 10px; }
+  .code-input {
+    width: 100%; height: 64px; border-radius: 14px; border: 1.5px solid var(--color-slate-200);
+    background: var(--color-slate-50); text-align: center;
+    font-family: 'Inter', ui-monospace, monospace; font-size: 1.7rem; font-weight: 600; letter-spacing: .28em;
+    color: var(--color-slate-900); text-transform: uppercase; outline: none; transition: border-color .15s, box-shadow .15s, background .15s;
+    padding-left: .28em; /* ชดเชย letter-spacing ตัวท้าย ให้ข้อความอยู่กลางจริง */
+  }
+  .code-input::placeholder { color: var(--color-slate-300); letter-spacing: .28em; }
+  .code-input:focus { border-color: var(--color-blue-500); background: #fff; box-shadow: 0 0 0 4px rgba(59,130,246,.12); }
+  .code-input.err { border-color: var(--color-error-500); box-shadow: 0 0 0 4px rgba(239,68,68,.1); animation: shake .35s; }
+  @keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+
+  .err-msg { display: none; margin-top: 12px; font-size: 13px; line-height: 1.6; color: var(--color-error-700); background: var(--color-error-50); border-radius: 10px; padding: 10px 12px; }
+  .err-msg.show { display: flex; gap: 8px; }
+  .err-msg i { width: 16px; height: 16px; margin-top: 2px; }
+
+  .go-btn {
+    width: 100%; height: 54px; margin-top: 18px; border-radius: 14px; background: var(--color-slate-900); color: #fff;
+    font-size: 1rem; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: transform .12s, background .15s, box-shadow .15s; box-shadow: 0 12px 28px -14px rgba(15,23,42,.7);
+  }
+  .go-btn:hover { background: #1e293b; }
+  .go-btn:active { transform: scale(.985); }
+  .go-btn[disabled] { opacity: .65; cursor: wait; }
+  .go-btn i { width: 18px; height: 18px; }
+
+  .form-help { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--color-slate-100); font-size: 13px; color: var(--color-slate-500); line-height: 1.7; }
+  .form-help b { color: var(--color-slate-700); font-weight: 600; }
+  .staff-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font-size: 12.5px; color: var(--color-slate-400); }
+  .staff-link:hover { color: var(--color-slate-600); }
+  .staff-link i { width: 14px; height: 14px; }
+  .secure-note { display: flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 12px; color: var(--color-slate-400); }
+  .secure-note i { width: 14px; height: 14px; color: var(--color-success-500); }
+
+  /* หน้าจอ "กำลังพาเข้าบ้าน" ตอนเปิดจากลิงก์ที่ฝังรหัส */
+  .auto { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; background: #0b1120; color: #fff; text-align: center; }
+  .auto.show { display: grid; }
+  .auto i { width: 30px; height: 30px; color: #93c5fd; }
+  .auto p { margin-top: 14px; color: rgba(255,255,255,.7); }
+
+  @media (max-width: 960px) {
+    .gate { grid-template-columns: 1fr; }
+    .gate-art { min-height: auto; padding-bottom: 36px; gap: 28px; }
+    .art-ring { width: 300px; height: 300px; right: -120px; top: 34%; opacity: .35; }
+    .art-feats { display: none; }
+    .art-title { margin-top: 18px; }
+    .gate-form { border-radius: 24px 24px 0 0; margin-top: -18px; position: relative; z-index: 2; align-items: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+  <div class="gate">
+    <section class="gate-art" aria-hidden="false">
+      <div class="wordmark">
+        <div class="wordmark-mark"><i data-lucide="house"></i></div>
+        <div class="wordmark-text">DESIGNTERIOR<span class="wordmark-sub">Home Progress · บ้านของคุณ</span></div>
+      </div>
+
+      <svg class="art-ring" viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="86" stroke="rgba(148,163,184,.18)" stroke-width="1.2"/>
+        <circle cx="100" cy="100" r="70" stroke="rgba(148,163,184,.14)" stroke-width="10"/>
+        <circle cx="100" cy="100" r="70" stroke="url(#rg)" stroke-width="10" stroke-dasharray="330 440" transform="rotate(-90 100 100)"/>
+        <circle cx="100" cy="100" r="50" stroke="rgba(148,163,184,.12)" stroke-width="1" stroke-dasharray="2 5"/>
+        <defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs>
+      </svg>
+
+      <div class="art-center">
+        <span class="eyebrow"><span class="live-dot"></span> อัปเดตจากหน้างานจริง</span>
+        <h1 class="art-title">ติดตามบ้านของคุณ<br><em>ได้ทุกที่ ทุกเวลา</em></h1>
+        <p class="art-lead">ดูความคืบหน้างานบิ้วอินแยกทีละห้อง พร้อมภาพจากหน้างานที่ทีมงานคัดมาให้ — ไม่ต้องรอโทรถาม</p>
+      </div>
+
+      <div class="art-feats">
+        <div class="feat"><i data-lucide="layers"></i><b>รายห้อง</b><span>เห็นแต่ละห้องคืบหน้ากี่ %</span></div>
+        <div class="feat"><i data-lucide="camera"></i><b>ภาพหน้างาน</b><span>คัดภาพสำคัญให้ทุกช่วงงาน</span></div>
+        <div class="feat"><i data-lucide="shield-check"></i><b>เฉพาะคุณ</b><span>รหัสนี้เปิดได้เฉพาะบ้านคุณ</span></div>
+      </div>
+    </section>
+
+    <section class="gate-form">
+      <div class="form-box">
+        <div class="form-icon"><i data-lucide="key-round"></i></div>
+        <h2 class="form-title">เข้าดูบ้านของคุณ</h2>
+        <p class="form-lead">กรอก <b>รหัส 8 ตัว</b> ที่ได้รับจากทีมงาน Designterior</p>
+
+        <form id="gateForm" autocomplete="off" novalidate>
+          <label class="code-label" for="codeInput">รหัสเข้าบ้าน</label>
+          <input id="codeInput" class="code-input" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false"
+                 maxlength="9" placeholder="XXXX-XXXX" aria-describedby="errMsg">
+          <div class="err-msg" id="errMsg" role="alert"><i data-lucide="circle-alert"></i><span></span></div>
+          <button type="submit" class="go-btn" id="goBtn"><span>เข้าดูบ้านของฉัน</span><i data-lucide="arrow-right"></i></button>
+        </form>
+
+        <div class="secure-note"><i data-lucide="shield-check"></i> การเชื่อมต่อเข้ารหัส · เห็นได้เฉพาะบ้านของคุณ</div>
+
+        <div class="form-help">
+          <b>ยังไม่มีรหัส?</b> ติดต่อผู้จัดการโครงการของคุณ ทีมงานจะส่งลิงก์หรือ QR code ให้ทาง LINE — เปิดลิงก์แล้วเข้าได้ทันทีโดยไม่ต้องพิมพ์รหัส
+          <br><a class="staff-link" href="index.html"><i data-lucide="briefcase"></i> สำหรับทีมงาน — เข้าสู่ระบบพนักงาน</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="auto" id="autoScreen" aria-live="polite">
+    <div><i data-lucide="loader-circle" class="svg-spin"></i><p>กำลังพาเข้าบ้านของคุณ…</p></div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="vendor/lucide/lucide.min.js"></script>
+  <script>
+  (function () {
+    if (window.lucide) lucide.createIcons();
+
+    var input = document.getElementById('codeInput');
+    var btn = document.getElementById('goBtn');
+    var err = document.getElementById('errMsg');
+
+    function clean(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+    function fmt(v) { var c = clean(v).slice(0, 8); return c.length > 4 ? c.slice(0, 4) + '-' + c.slice(4) : c; }
+
+    // เจ้าบ้านที่เข้าอยู่แล้ว → ไปหน้าบ้านเลย (ยกเว้นเปิดจากลิงก์ที่ฝังรหัสใหม่มา)
+    var hashCode = (location.hash.match(/code=([A-Za-z0-9-]+)/) || [])[1];
+    var s = Auth.getSession();
+    if (!hashCode && s && s.role === 'client' && s.token) { location.replace('client.html'); return; }
+
+    input.addEventListener('input', function () {
+      var pos = input.selectionStart, before = input.value.length;
+      input.value = fmt(input.value);
+      try { var d = input.value.length - before; input.setSelectionRange(pos + d, pos + d); } catch (e) {}
+      input.classList.remove('err'); err.classList.remove('show');
+    });
+
+    function showErr(msg) {
+      err.querySelector('span').textContent = msg;
+      err.classList.add('show');
+      input.classList.remove('err'); void input.offsetWidth; input.classList.add('err');
+    }
+
+    async function go(code, fromLink) {
+      var c = clean(code);
+      if (c.length !== 8) { showErr('รหัสเข้าบ้านมี 8 ตัวอักษร (เช่น K7MP-2QXA)'); input.focus(); return; }
+      btn.disabled = true; btn.querySelector('span').textContent = 'กำลังตรวจสอบ…';
+      var res = await Auth.loginClient(c);
+      if (res.ok) { location.replace('client.html'); return; }
+      document.getElementById('autoScreen').classList.remove('show');
+      btn.disabled = false; btn.querySelector('span').textContent = 'เข้าดูบ้านของฉัน';
+      var msg = String(res.error || '');
+      if (/fetch|network/i.test(msg)) msg = 'เชื่อมต่อไม่สำเร็จ — ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่';
+      if (fromLink) msg = 'ลิงก์นี้ใช้ไม่ได้แล้ว — ' + msg.replace(/^รหัสเข้าบ้าน/, 'รหัส');
+      showErr(msg);
+      input.value = fmt(c);
+    }
+
+    document.getElementById('gateForm').addEventListener('submit', function (e) { e.preventDefault(); go(input.value, false); });
+
+    // เปิดจากลิงก์/QR ที่ทีมงานส่ง: client-login.html#code=XXXXXXXX → เข้าเลย
+    // (รหัสอยู่หลัง # = ไม่ถูกส่งไปเซิร์ฟเวอร์ใดๆ ตอนโหลดหน้า และลบออกจากแถบที่อยู่ทันที)
+    if (hashCode) {
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      document.getElementById('autoScreen').classList.add('show');
+      go(hashCode, true);
+    } else {
+      setTimeout(function () { input.focus(); }, 250);
+    }
+    // วางลิงก์ใหม่ทับในแท็บเดิม (เปลี่ยนแค่ #) เบราว์เซอร์ไม่โหลดหน้าใหม่ → สั่งโหลดเองให้เข้าบ้านทันที
+    window.addEventListener('hashchange', function () { if (/code=/.test(location.hash)) location.reload(); });
+  })();
+  </script>
+</body>
+</html>

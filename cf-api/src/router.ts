@@ -14,6 +14,7 @@ import * as evals from './modules/evals.ts'; // Session 2 — โมดูล 9
 import * as daily from './modules/daily.ts'; // Session 2 — โมดูล 5
 import * as teamsFinance from './modules/teams_finance.ts'; // Session 2 — โมดูล 6
 import * as clientView from './modules/client_view.ts'; // Session 2 — โมดูล 10
+import * as clientPortal from './modules/client_portal.ts'; // ★ ประตูเจ้าบ้าน + หน้าเจ้าบ้าน (2026-12-22)
 import * as photos from './modules/photos.ts'; // Session 2 — โมดูล 7
 import * as notifications from './modules/notifications.ts'; // Session 2 — โมดูล 11
 import * as line from './modules/line_webhook.ts'; // Session 2 — โมดูล 11 (LINE digests)
@@ -157,6 +158,24 @@ export async function route(env: Env, action: string, p: Record<string, unknown>
       return clientView.clientGetMilestones(env, p);
     case 'client_get_payments':
       return clientView.clientGetPayments(env, p);
+
+    // 🏠 CLIENT PORTAL — ประตูเจ้าบ้าน + หน้าเจ้าบ้าน (docs/client-portal/DECISIONS.md)
+    case 'client_login':
+      return clientPortal.clientLogin(env, p);
+    case 'client_get_home':
+      return clientPortal.clientGetHome(env, p);
+    case 'client_photo_add':
+      return clientPortal.clientPhotoAdd(env, p);
+    case 'client_photo_update':
+      return clientPortal.clientPhotoUpdate(env, p);
+    case 'client_photo_remove':
+      return clientPortal.clientPhotoRemove(env, p);
+    case 'client_access_get':
+      return clientPortal.clientAccessGet(env, p);
+    case 'client_access_create':
+      return clientPortal.clientAccessCreate(env, p);
+    case 'client_access_revoke':
+      return clientPortal.clientAccessRevoke(env, p);
 
     // 👷 TEAMS / CONTRACTS / MILESTONES / STAFF / CLIENT-FINANCE — Session 2 โมดูล 6
     case 'get_teams_bundle':
