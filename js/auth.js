@@ -68,6 +68,36 @@ const Auth = {
     }
   },
 
+  // ─────────────────────────────────────────────
+  // 🏠 ประตูเจ้าบ้าน (2026-12-22): แลก "รหัสเข้าบ้าน" 8 ตัวเป็นบัตรผ่านเจ้าบ้าน
+  // บัตรผ่านผูกกับบ้านหลังเดียว (เซิร์ฟเวอร์ทับ project_id เอง) · ใช้: await Auth.loginClient('K7MP-2QXA')
+  // ─────────────────────────────────────────────
+  async loginClient(code) {
+    const clean = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (clean.length !== 8) return { ok: false, error: 'รหัสเข้าบ้านมี 8 ตัวอักษร — ตรวจสอบอีกครั้ง' };
+    // ล้างบัตรผ่านเก่าในเครื่องก่อน (กันบัตรพนักงาน/บัตรหมดอายุติดไปกับคำขอ)
+    localStorage.removeItem(CONFIG.SESSION_KEY);
+    try {
+      const res = await API.callPost('client_login', { code: clean });
+      const data = res && res.ok !== false ? (res.data || res) : null;
+      if (data && data.token) {
+        localStorage.setItem(CONFIG.SESSION_KEY, JSON.stringify({
+          role: 'client',
+          token: data.token,
+          name: data.greeting_name || '',
+          project_id: data.project_id,
+          project_name: data.project_name || '',
+          loginAt: Date.now(),
+          expiresAt: Date.now() + 30 * 24 * 60 * 60 * 1000   // เท่าอายุบัตรผ่านฝั่งเซิร์ฟเวอร์
+        }));
+        return { ok: true, project_id: data.project_id };
+      }
+      return { ok: false, error: (res && res.error) || 'รหัสเข้าบ้านไม่ถูกต้อง' };
+    } catch (err) {
+      return { ok: false, error: 'เชื่อมต่อไม่สำเร็จ — ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่' };
+    }
+  },
+
   // ดึง token (บัตรผ่าน) สำหรับแนบไปกับทุก API call
   getToken() {
     const s = this.getSession();
@@ -83,8 +113,10 @@ const Auth = {
 
   // ออกจากระบบ
   logout() {
+    const wasClient = this.getRole() === 'client';
     localStorage.removeItem(CONFIG.SESSION_KEY);
-    window.location.href = 'index.html';
+    // เจ้าบ้านกลับประตูเจ้าบ้าน (ไม่ใช่หน้าล็อกอินพนักงาน)
+    window.location.href = wasClient ? 'client-login.html' : 'index.html';
   },
 
   // ดึง session ปัจจุบัน

@@ -2,1948 +2,1006 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>โครงการของฉัน · designterior co.ltd</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>บ้านของคุณ · DESIGNTERIOR</title>
+<meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/design-system.css">
+<meta name="theme-color" content="#0b1120">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <style>
 /* ============================================================
-   CLIENT VIEW — DSTR PM
-   Self-contained styles (prefix .cl-*) แยกขาดจาก main.css
-   Mobile-first · max-width 480px · base 17px
+   หน้าเจ้าบ้าน (Client Portal) — 2026-12-22
+   สเปก: docs/v3-ui-migration/S3-client-design.md + docs/client-portal/DECISIONS.md
+   - เจ้าบ้านเห็น: ห้อง + % ความคืบหน้า + รูปที่ทีมงานคัด · ไม่มีเงิน ไม่มีรหัสชิ้นงาน
+   - ทีมงานเปิดได้เป็น "พรีวิว" + คัดรูป/แชร์ลิงก์ (เฉพาะหัวหน้า)
+   ใช้ token จาก design-system.css · คลาสของหน้านี้ขึ้นต้น cp- ทั้งหมด
    ============================================================ */
+:root {
+  --cp-ink: #0b1120;
+  --cp-bg: #f5f6f8;
+  --cp-card: #ffffff;
+  --cp-line: rgba(15, 23, 42, .08);
+  --cp-ease: cubic-bezier(.2, .8, .2, 1);
+  --cp-max: 1180px;
+  --z-sheet: 60; --z-picker: 70; --z-lightbox: 90;   /* ต่ำกว่า modal.js (100) + toast (120) */
+}
+html { scroll-behavior: smooth; }
+body.cp { background: var(--cp-bg); color: var(--color-slate-800); min-height: 100vh; }
+body.cp.lock { overflow: hidden; }
+.cp-wrap { max-width: var(--cp-max); margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px); }
+[data-lucide] { stroke-width: 1.75; }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+/* ── แถบพรีวิว (ทีมงานเท่านั้น) ── */
+.cp-preview {
+  position: sticky; top: 0; z-index: 40; background: #0f172a; color: #e2e8f0;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.cp-preview-in { display: flex; align-items: center; gap: 12px; min-height: 52px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+.cp-preview-tag { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #fff; }
+.cp-preview-tag i { width: 16px; height: 16px; color: #93c5fd; }
+.cp-preview-sub { font-size: 12.5px; color: #94a3b8; }
+.cp-preview-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.cp-pbtn {
+  display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 10px;
+  font-size: 13px; font-weight: 500; color: #e2e8f0; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+  transition: background .15s;
+}
+.cp-pbtn:hover { background: rgba(255,255,255,.12); }
+.cp-pbtn i { width: 16px; height: 16px; }
+.cp-pbtn.on { background: #2563eb; border-color: #3b82f6; color: #fff; }
+.cp-pbtn.primary { background: #fff; color: #0f172a; border-color: #fff; }
+.cp-pbtn.primary:hover { background: #e2e8f0; }
 
-html, body {
-  font-family: 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 17px;
-  line-height: 1.55;
-  color: #1F2937;
-  background: #F7F6F2; /* warm off-white */
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
+/* ── แถบบน ── */
+.cp-top { position: absolute; left: 0; right: 0; z-index: 5; }
+.cp-top-in { display: flex; align-items: center; justify-content: space-between; height: 76px; }
+.cp-brand { display: flex; align-items: center; gap: 12px; color: #fff; }
+.cp-brand-mark { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.cp-brand-mark i { width: 19px; height: 19px; }
+.cp-brand-text { font-family: 'Inter', sans-serif; font-weight: 600; letter-spacing: .3em; font-size: 12.5px; line-height: 1.2; }
+.cp-brand-text small { display: block; letter-spacing: .06em; font-weight: 400; font-size: 12px; opacity: .65; }
+[hidden] { display: none !important; }
+.cp-icon-btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 12px; color: #fff; font-size: 13px;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 }
+.cp-icon-btn:hover { background: rgba(255,255,255,.16); }
+.cp-icon-btn i { width: 17px; height: 17px; }
 
-img { max-width: 100%; display: block; }
-button { font-family: inherit; cursor: pointer; border: none; background: none; }
+/* ── ภาพหัวหน้า (hero) ── */
+.cp-hero { position: relative; color: #fff; background: var(--cp-ink); overflow: hidden; isolation: isolate; }
+.cp-hero-bg { position: absolute; inset: 0; z-index: -2; background-size: cover; background-position: 50% 35%; transform: scale(1.04); transition: opacity .9s var(--cp-ease), transform 6s var(--cp-ease); opacity: 0; }
+.cp-hero-bg.ready { opacity: 1; transform: scale(1); }
+.cp-hero::before { /* ไล่สีให้ตัวอักษรอ่านง่ายเสมอ */
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(11,17,32,.55) 0%, rgba(11,17,32,.35) 30%, rgba(11,17,32,.78) 72%, rgba(11,17,32,.96) 100%),
+    radial-gradient(900px 420px at 12% 0%, rgba(37,99,235,.28), transparent 70%);
+}
+.cp-hero.no-photo::before {
+  background:
+    radial-gradient(1000px 520px at 15% 0%, rgba(37,99,235,.38), transparent 62%),
+    radial-gradient(800px 480px at 100% 100%, rgba(14,165,233,.16), transparent 60%),
+    linear-gradient(160deg, #0f172a 0%, #0b1120 60%, #111c3a 100%);
+}
+.cp-hero::after { /* เส้นพิมพ์เขียว — กลิ่นงานออกแบบ */
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(rgba(148,163,184,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px);
+  background-size: 88px 88px;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 35%, #000 70%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 35%, #000 70%, transparent 100%);
+}
+.cp-hero-in { min-height: clamp(520px, 74vh, 680px); display: flex; flex-direction: column; justify-content: flex-end; padding-top: 110px; padding-bottom: clamp(28px, 5vw, 48px); }
+.cp-eyebrow { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; font-size: 12px; letter-spacing: .1em; color: #bfdbfe; padding: 6px 12px; border-radius: 999px; background: rgba(15,23,42,.45); border: 1px solid rgba(191,219,254,.22); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.cp-live { width: 7px; height: 7px; border-radius: 50%; background: #34d399; animation: cp-pulse 2.2s infinite; }
+@keyframes cp-pulse { 0% { box-shadow: 0 0 0 0 rgba(52,211,153,.55); } 70% { box-shadow: 0 0 0 9px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
+.cp-greet { margin-top: 20px; font-size: clamp(1rem, 1.6vw, 1.15rem); color: rgba(255,255,255,.78); font-weight: 400; }
+.cp-title { font-size: clamp(2.3rem, 6vw, 4.4rem); line-height: 1.08; font-weight: 600; letter-spacing: -.02em; color: #fff; margin-top: 6px; text-wrap: balance; }
+.cp-lead { margin-top: 14px; max-width: 680px; text-wrap: pretty; color: rgba(255,255,255,.7); line-height: 1.75; font-size: clamp(.95rem, 1.4vw, 1.05rem); }
+.cp-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 30px; max-width: 720px; }
+.cp-stat { padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.cp-stat b { display: block; font-family: 'Inter', sans-serif; font-size: 1.75rem; font-weight: 600; line-height: 1.1; }
+.cp-stat span { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: rgba(255,255,255,.7); margin-top: 4px; }
+.cp-stat span::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--dot, #94a3b8); }
+.cp-hero-meta { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 22px; font-size: 12.5px; color: rgba(255,255,255,.6); }
+.cp-hero-meta span { display: inline-flex; align-items: center; gap: 6px; }
+.cp-hero-meta i { width: 14px; height: 14px; }
 
-/* ============================================================
-   LAYOUT — centered column
-   ============================================================ */
-.cl-shell {
-  max-width: 480px;
-  margin: 0 auto;
-  min-height: 100vh;
-  background: #F7F6F2;
-  position: relative;
-  padding-bottom: 60px;
-}
+/* ── หัวข้อหมวด ── */
+.cp-section { padding: clamp(36px, 6vw, 64px) 0 0; }
+.cp-sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+.cp-kicker { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--color-blue-600); font-weight: 600; }
+.cp-h2 { font-size: clamp(1.45rem, 2.6vw, 1.9rem); letter-spacing: -.01em; margin-top: 6px; }
+.cp-sub { color: var(--color-slate-500); margin-top: 6px; font-size: .95rem; }
 
-/* ============================================================
-   TOP BAR — minimal (brand + logout)
-   ============================================================ */
-.cl-topbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 14px 20px 10px;
-}
-.cl-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #1F3864;
-  letter-spacing: 0.4px;
-}
-.cl-brand-mark {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  background: linear-gradient(135deg, #1F3864, #0C447C);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
-}
-.cl-logout {
-  font-size: 13px;
-  color: #6B7280;
-  padding: 6px 10px;
-  border-radius: 99px;
-  transition: all .15s;
-}
-.cl-logout:hover { background: #ECEAE3; color: #1F3864; }
-.cl-logout:active { transform: scale(0.96); }
+.cp-chips { display: flex; gap: 6px; padding: 4px; border-radius: 14px; background: #fff; border: 1px solid var(--cp-line); }
+.cp-chip { height: 44px; padding: 0 14px; border-radius: 10px; font-size: 13px; color: var(--color-slate-600); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.cp-chip b { font-weight: 600; color: var(--color-slate-400); font-family: 'Inter', sans-serif; font-size: 12px; }
+.cp-chip.on { background: var(--color-slate-900); color: #fff; }
+.cp-chip.on b { color: rgba(255,255,255,.6); }
 
-.cl-topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.cl-refresh {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #6B7280;
-  font-size: 17px;
-  transition: background .15s, transform .12s;
-}
-.cl-refresh:hover { background: #ECEAE3; color: #1F3864; }
-.cl-refresh:active { transform: scale(0.92); }
-.cl-refresh.spinning svg { animation: cl-spin 0.8s linear infinite; }
-.cl-refresh:disabled { opacity: 0.55; cursor: default; }
-@keyframes cl-spin {
-  to { transform: rotate(360deg); }
-}
+/* ── แถบภาพล่าสุด ── */
+.cp-strip { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(220px, 26vw, 300px); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; scrollbar-width: none; }
+.cp-strip::-webkit-scrollbar { display: none; }
+.cp-shot { position: relative; scroll-snap-align: start; border-radius: 18px; overflow: hidden; aspect-ratio: 4 / 5; background: var(--color-slate-200); cursor: zoom-in; }
+.cp-shot img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--cp-ease); }
+.cp-shot:hover img { transform: scale(1.04); }
+.cp-shot-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 14px 12px; color: #fff; background: linear-gradient(180deg, transparent, rgba(11,17,32,.82)); }
+.cp-shot-cap b { display: block; font-size: 13.5px; font-weight: 600; }
+.cp-shot-cap span { font-size: 12px; opacity: .75; }
+.cp-strip-nav { display: flex; gap: 8px; }
+.cp-round { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 1px solid var(--cp-line); color: var(--color-slate-700); }
+.cp-round:hover { background: var(--color-slate-100); }
+.cp-round i { width: 18px; height: 18px; }
 
-/* ============================================================
-   SECTION — reveal-on-scroll animation
-   ============================================================ */
-.cl-sec {
-  padding: 0 20px;
-  margin-bottom: 36px;
-  opacity: 0;
-  transform: translateY(10px);
-  transition: opacity .5s ease, transform .5s ease;
+/* ── การ์ดห้อง ── */
+.cp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 18px; }
+.cp-room {
+  position: relative; background: var(--cp-card); border-radius: 22px; overflow: hidden; border: 1px solid var(--cp-line);
+  box-shadow: 0 1px 2px rgba(15,23,42,.04); cursor: pointer; text-align: left; display: flex; flex-direction: column;
+  transition: transform .35s var(--cp-ease), box-shadow .35s var(--cp-ease);
 }
-.cl-sec.cl-in {
-  opacity: 1;
-  transform: translateY(0);
+.cp-room:hover { transform: translateY(-4px); box-shadow: 0 24px 48px -24px rgba(15,23,42,.28); }
+.cp-room:focus-visible { outline: 3px solid var(--color-blue-500); outline-offset: 3px; }
+.cp-room-media { position: relative; aspect-ratio: 16 / 10; background: var(--color-slate-100); overflow: hidden; }
+.cp-room-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--cp-ease); }
+.cp-room:hover .cp-room-media img { transform: scale(1.05); }
+.cp-ph { /* ห้องที่ยังไม่มีรูป — ไม่ปล่อยกล่องเปล่า */
+  position: absolute; inset: 0; display: grid; place-items: center; color: var(--color-slate-400);
+  background:
+    linear-gradient(rgba(100,116,139,.08) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(100,116,139,.08) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(160deg, #f8fafc, #eef2f7);
 }
-.cl-sec-h {
-  font-size: 14px;
-  font-weight: 600;
-  color: #6B7280;
-  margin-bottom: 14px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  letter-spacing: 0.3px;
-}
-.cl-sec-h-ico {
-  font-size: 15px;
-}
+.cp-ph-in { text-align: center; }
+.cp-ph i { width: 44px; height: 44px; stroke-width: 1.2; color: var(--color-slate-400); }
+.cp-ph small { display: block; margin-top: 8px; font-size: 12px; color: var(--color-slate-400); }
+.cp-badge { position: absolute; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 500; color: #fff; background: rgba(15,23,42,.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.cp-badge i { width: 14px; height: 14px; }
+.cp-add-btn { position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #fff; background: var(--color-blue-600); box-shadow: 0 8px 20px -8px rgba(37,99,235,.8); }
+.cp-add-btn i { width: 16px; height: 16px; }
+.cp-room-body { display: flex; align-items: center; gap: 16px; padding: 18px 20px 20px; }
+.cp-room-info { flex: 1; min-width: 0; }
+.cp-room-name { font-size: 1.1rem; font-weight: 600; color: var(--color-slate-900); line-height: 1.35; }
+.cp-status { display: inline-flex; align-items: center; gap: 7px; margin-top: 6px; font-size: 13px; font-weight: 500; }
+.cp-status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.st-done { color: var(--color-success-700); }
+.st-in_progress { color: var(--color-blue-700); }
+.st-not_started { color: var(--color-slate-500); }
+.st-photos_only { color: var(--color-slate-500); }
+.cp-room-meta { margin-top: 8px; font-size: 12.5px; color: var(--color-slate-500); display: flex; gap: 10px; flex-wrap: wrap; }
+.cp-room-meta span { display: inline-flex; align-items: center; gap: 5px; }
+.cp-room-meta i { width: 13px; height: 13px; }
 
-/* ============================================================
-   SECTION 1 — HERO
-   ============================================================ */
-.cl-hero {
-  padding: 4px 20px 0;
-}
-.cl-hero-greet {
-  font-size: 15px;
-  color: #6B7280;
-  margin-bottom: 4px;
-  font-weight: 500;
-}
-.cl-hero-title {
-  font-size: 28px;
-  font-weight: 700;
-  color: #1F3864;
-  line-height: 1.25;
-  margin-bottom: 20px;
-  letter-spacing: -0.3px;
-}
+/* วงแหวน % */
+.cp-ring { position: relative; width: 68px; height: 68px; flex-shrink: 0; }
+.cp-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.cp-ring circle { fill: none; stroke-width: 6; }
+.cp-ring .trk { stroke: var(--color-slate-100); }
+.cp-ring .val { stroke-linecap: round; transition: stroke-dashoffset 1.4s var(--cp-ease); }
+.cp-ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; line-height: 1; font-family: 'Inter', sans-serif; font-size: 1.02rem; font-weight: 600; color: var(--color-slate-900); }
+.cp-ring b small { font-size: .62em; font-weight: 500; color: var(--color-slate-400); margin-left: 1px; margin-top: .32em; }
+.cp-ring.c-done .val { stroke: var(--color-success-500); }
+.cp-ring.c-in_progress .val { stroke: var(--color-blue-600); }
+.cp-ring.c-not_started .val { stroke: var(--color-slate-300); }
 
-.cl-hero-cover {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border-radius: 16px;
-  overflow: hidden;
-  background: linear-gradient(135deg, #E5E7EB, #D1D5DB);
-  box-shadow: 0 4px 20px rgba(31, 56, 100, 0.08);
-  margin-bottom: 20px;
-}
-.cl-hero-cover img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform .6s ease;
-}
-.cl-hero-cover:hover img { transform: scale(1.02); }
-.cl-hero-cover-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,0.55) 100%);
-  pointer-events: none;
-}
-.cl-hero-cover-caption {
-  position: absolute;
-  right: 14px;
-  bottom: 12px;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.2px;
-  text-shadow: 0 1px 3px rgba(0,0,0,0.4);
-}
-.cl-hero-cover-empty {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: #9CA3AF;
-  gap: 8px;
-}
-.cl-hero-cover-empty-ico { font-size: 36px; opacity: 0.6; }
-.cl-hero-cover-empty-txt { font-size: 13px; }
+/* ── ว่าง / ผิดพลาด / โหลด ── */
+.cp-empty { text-align: center; padding: 56px 20px; border-radius: 22px; background: #fff; border: 1px dashed var(--color-slate-300); color: var(--color-slate-500); }
+.cp-empty i { width: 40px; height: 40px; color: var(--color-slate-400); stroke-width: 1.3; }
+.cp-empty h3 { margin-top: 12px; font-size: 1.05rem; color: var(--color-slate-800); }
+.cp-empty p { margin-top: 6px; font-size: .92rem; line-height: 1.7; }
+.cp-empty .btn { margin-top: 18px; }
+.cp-skel { position: relative; overflow: hidden; background: var(--color-slate-200); border-radius: 12px; }
+.cp-skel::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation: cp-shimmer 1.4s infinite; }
+@keyframes cp-shimmer { to { transform: translateX(100%); } }
+.cp-skel-card { background: #fff; border-radius: 22px; border: 1px solid var(--cp-line); overflow: hidden; }
 
-/* Hero info cards (2 rows) */
-.cl-hero-info {
-  background: #fff;
-  border-radius: 14px;
-  padding: 18px 18px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
-  border: 1px solid #EEEAE0;
-}
-.cl-hero-row {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding: 10px 0;
-}
-.cl-hero-row + .cl-hero-row {
-  border-top: 1px solid #F3F0E6;
-}
-.cl-hero-row-clickable {
-  cursor: pointer;
-  margin: 0 -8px;
-  padding-left: 8px;
-  padding-right: 8px;
-  border-radius: 10px;
-  transition: background .15s ease, transform .12s ease;
-}
-.cl-hero-row-clickable:hover { background: #F7F2E8; }
-.cl-hero-row-clickable:active { transform: scale(0.98); }
-.cl-hero-row-chev {
-  font-size: 18px;
-  color: #8A8578;
-  align-self: center;
-  margin-left: 4px;
-  flex-shrink: 0;
-}
-.cl-hero-row-ico {
-  font-size: 20px;
-  line-height: 1.2;
-  flex-shrink: 0;
-  width: 28px;
-  text-align: center;
-}
-.cl-hero-row-body { flex: 1; min-width: 0; }
-.cl-hero-row-label {
-  font-size: 13px;
-  color: #8A8578;
-  margin-bottom: 2px;
-  font-weight: 500;
-}
-.cl-hero-row-value {
-  font-size: 17px;
-  color: #1F2937;
-  font-weight: 600;
-  line-height: 1.4;
-}
-.cl-hero-row-value-sub {
-  font-size: 13px;
-  color: #6B7280;
-  font-weight: 400;
-  margin-top: 2px;
-}
+/* ── ท้ายหน้า ── */
+.cp-foot { margin-top: clamp(48px, 8vw, 88px); padding: 36px 0 calc(36px + env(safe-area-inset-bottom)); border-top: 1px solid var(--cp-line); }
+.cp-foot-in { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: center; }
+.cp-foot-brand { font-family: 'Inter', sans-serif; letter-spacing: .3em; font-weight: 600; font-size: 12.5px; color: var(--color-slate-800); }
+.cp-foot p { font-size: 12.5px; color: var(--color-slate-500); line-height: 1.7; max-width: 560px; }
+.cp-foot-note { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--color-slate-500); }
+.cp-foot-note i { width: 15px; height: 15px; color: var(--color-success-500); }
 
-/* ============================================================
-   SECTION 2 — PHOTO STRIP (horizontal scroll-snap)
-   ============================================================ */
-.cl-photos-scroll {
-  display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-  padding: 4px 20px 12px;
-  margin: 0 -20px;
-  scrollbar-width: none;
+/* ── แผ่นรายละเอียดห้อง / ตัวเลือกรูป (sheet) ── */
+.cp-sheet { position: fixed; inset: 0; z-index: var(--z-sheet); display: flex; align-items: flex-end; justify-content: center; visibility: hidden; pointer-events: none; }
+.cp-sheet.picker { z-index: var(--z-picker); }
+.cp-sheet.open { visibility: visible; pointer-events: auto; }
+.cp-sheet-bd { position: absolute; inset: 0; background: rgba(11,17,32,.55); opacity: 0; transition: opacity .3s; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.cp-sheet.open .cp-sheet-bd { opacity: 1; }
+.cp-panel {
+  position: relative; width: min(1040px, 100%); max-height: 92vh; background: var(--cp-bg); border-radius: 26px 26px 0 0; overflow: hidden;
+  display: flex; flex-direction: column; transform: translateY(40px); opacity: 0; transition: transform .4s var(--cp-ease), opacity .3s;
+  box-shadow: 0 -20px 60px -20px rgba(0,0,0,.35);
 }
-.cl-photos-scroll::-webkit-scrollbar { display: none; }
+.cp-sheet.open .cp-panel { transform: none; opacity: 1; }
+@media (min-width: 760px) { .cp-sheet { align-items: center; padding: 24px; } .cp-panel { border-radius: 26px; max-height: 88vh; } }
+.cp-panel-head { display: flex; align-items: center; gap: 12px; padding: 16px 20px; background: #fff; border-bottom: 1px solid var(--cp-line); }
+.cp-panel-head h3 { font-size: 1.05rem; flex: 1; min-width: 0; }
+.cp-panel-body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 0 calc(24px + env(safe-area-inset-bottom)); }
+.cp-grab { position: absolute; top: 7px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: var(--color-slate-300); }
+@media (min-width: 760px) { .cp-grab { display: none; } }
+.cp-x { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--color-slate-500); }
+.cp-x:hover { background: var(--color-slate-100); color: var(--color-slate-900); }
+.cp-x i { width: 20px; height: 20px; }
 
-.cl-photo-card {
-  flex: 0 0 auto;
-  width: 220px;
-  scroll-snap-align: start;
-  cursor: pointer;
-  transition: transform .15s ease;
-}
-.cl-photo-card:active { transform: scale(0.97); }
-.cl-photo-img-wrap {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #E5E7EB;
-  margin-bottom: 8px;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-  position: relative;
-}
-.cl-photo-img-wrap img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform .3s ease;
-}
-.cl-photo-card:hover .cl-photo-img-wrap img { transform: scale(1.04); }
-.cl-photo-caption {
-  font-size: 14px;
-  color: #1F2937;
-  font-weight: 500;
-  line-height: 1.4;
-  margin-bottom: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.cl-photo-date {
-  font-size: 12px;
-  color: #8A8578;
-}
+.cp-rd-hero { position: relative; padding: 26px 24px 22px; background: #fff; border-bottom: 1px solid var(--cp-line); }
+.cp-rd-top { display: flex; align-items: center; gap: 14px; }
+.cp-rd-icon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--color-slate-900); color: #fff; flex-shrink: 0; }
+.cp-rd-icon i { width: 22px; height: 22px; }
+.cp-rd-name { font-size: clamp(1.3rem, 3vw, 1.7rem); font-weight: 600; letter-spacing: -.01em; line-height: 1.25; }
+.cp-rd-big { display: flex; align-items: baseline; gap: 4px; margin-top: 22px; font-family: 'Inter', sans-serif; }
+.cp-rd-big b { font-size: 3rem; font-weight: 600; line-height: 1; color: var(--color-slate-900); letter-spacing: -.03em; }
+.cp-rd-big span { font-size: 1.2rem; color: var(--color-slate-400); }
+.cp-bar { height: 10px; border-radius: 999px; background: var(--color-slate-100); overflow: hidden; margin-top: 12px; }
+.cp-bar > span { display: block; height: 100%; border-radius: inherit; width: 0; transition: width 1.2s var(--cp-ease); background: linear-gradient(90deg, #3b82f6, #2563eb); }
+.cp-bar.done > span { background: linear-gradient(90deg, #34d399, #10b981); }
+.cp-rd-meta { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 14px; font-size: 13px; color: var(--color-slate-500); }
+.cp-rd-meta span { display: inline-flex; align-items: center; gap: 6px; }
+.cp-rd-meta i { width: 15px; height: 15px; }
+.cp-rd-tools { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
 
-/* Empty state */
-.cl-photos-empty {
-  background: #fff;
-  border: 1px dashed #E5E0D0;
-  border-radius: 14px;
-  padding: 32px 20px;
-  text-align: center;
-  color: #8A8578;
-}
-.cl-photos-empty-ico { font-size: 32px; opacity: 0.5; margin-bottom: 8px; }
-.cl-photos-empty-txt { font-size: 14px; line-height: 1.5; }
+.cp-gallery { padding: 20px 24px 0; columns: 3 240px; column-gap: 14px; }
+.cp-fig { position: relative; break-inside: avoid; margin: 0 0 14px; border-radius: 16px; overflow: hidden; background: var(--color-slate-200); cursor: zoom-in; }
+.cp-fig img { width: 100%; display: block; min-height: 120px; object-fit: cover; }
+.cp-fig figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 32px 12px 10px; color: #fff; font-size: 12.5px; line-height: 1.5; background: linear-gradient(180deg, transparent, rgba(11,17,32,.78)); }
+.cp-fig figcaption b { display: block; font-weight: 500; font-size: 13px; }
+.cp-fig-tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; }
+.cp-fig-tools button { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; background: rgba(255,255,255,.95); color: var(--color-slate-800); box-shadow: 0 4px 12px rgba(0,0,0,.18); }
+.cp-fig-tools button.del { color: var(--color-error-700); }
+.cp-fig-tools button.on { background: #f59e0b; color: #fff; }
+.btn.cp-armed { background: var(--color-error-700) !important; color: #fff !important; border-color: var(--color-error-700) !important; }
+.cp-fig-tools button.on i { fill: currentColor; }
+.cp-fig-tools i { width: 17px; height: 17px; }
+.cp-rd-empty { margin: 20px 24px 0; }
 
-/* ============================================================
-   SECTION 3 — TIMELINE MILESTONES
-   ============================================================ */
-.cl-tl {
-  background: #fff;
-  border-radius: 14px;
-  padding: 22px 20px 16px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
-  border: 1px solid #EEEAE0;
-}
-.cl-tl-item {
-  display: grid;
-  grid-template-columns: 28px 1fr;
-  gap: 14px;
-  padding-bottom: 18px;
-  position: relative;
-}
-.cl-tl-item:last-child { padding-bottom: 2px; }
+/* ตัวเลือกรูป (ทีมงาน) */
+.cp-pick-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 20px; background: #fff; border-bottom: 1px solid var(--cp-line); position: sticky; top: 0; z-index: 2; }
+.cp-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; padding: 16px 20px; }
+.cp-pick { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: var(--color-slate-200); outline: 3px solid transparent; outline-offset: -3px; transition: outline-color .12s, transform .12s; }
+.cp-pick img { width: 100%; height: 100%; object-fit: cover; }
+.cp-pick.sel { outline-color: var(--color-blue-600); transform: scale(.97); }
+.cp-pick .ck { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 2px solid #fff; background: rgba(15,23,42,.3); color: transparent; }
+.cp-pick.sel .ck { background: var(--color-blue-600); color: #fff; border-color: var(--color-blue-600); }
+.cp-pick .ck i { width: 15px; height: 15px; stroke-width: 3; }
+.cp-pick .lbl { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 8px 6px; font-size: 12px; color: #fff; background: linear-gradient(180deg, transparent, rgba(11,17,32,.75)); text-align: left; }
+.cp-pick.have { opacity: .45; cursor: not-allowed; }
+.cp-pick.have .ck { display: none; }
+.cp-pick-foot { position: sticky; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 14px 20px calc(14px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--cp-line); }
+.cp-pick-foot .grow { flex: 1; font-size: 14px; color: var(--color-slate-600); }
 
-/* Vertical connector line */
-.cl-tl-item::before {
-  content: '';
-  position: absolute;
-  left: 13px;
-  top: 26px;
-  bottom: -2px;
-  width: 2px;
-  background: #E5E7EB;
-}
-.cl-tl-item:last-child::before { display: none; }
-.cl-tl-item.cl-tl-done::before { background: #1D9E75; }
+/* ── ดูภาพเต็มจอ (lightbox) ── */
+.cp-lb { position: fixed; inset: 0; z-index: var(--z-lightbox); background: rgba(5,8,16,.96); display: none; flex-direction: column; color: #fff; }
+.cp-lb.open { display: flex; animation: cp-fade .25s; }
+@keyframes cp-fade { from { opacity: 0; } }
+.cp-lb-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; padding-top: calc(12px + env(safe-area-inset-top)); }
+.cp-lb-count { font-family: 'Inter', sans-serif; font-size: 13px; color: rgba(255,255,255,.65); }
+.cp-lb-stage { flex: 1; position: relative; display: grid; place-items: center; min-height: 0; padding: 0 64px; touch-action: pan-y; }
+.cp-lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; user-select: none; -webkit-user-drag: none; transition: opacity .2s; }
+.cp-lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255,255,255,.1); }
+.cp-lb-nav:hover { background: rgba(255,255,255,.2); }
+.cp-lb-nav.prev { left: 10px; } .cp-lb-nav.next { right: 10px; }
+.cp-lb-nav i { width: 22px; height: 22px; }
+.cp-lb-cap { padding: 14px 20px calc(18px + env(safe-area-inset-bottom)); text-align: center; }
+.cp-lb-cap b { display: block; font-size: 15px; font-weight: 500; }
+.cp-lb-cap span { font-size: 13px; color: rgba(255,255,255,.6); }
+.cp-lb .cp-x { color: #fff; } .cp-lb .cp-x:hover { background: rgba(255,255,255,.12); color: #fff; }
+@media (max-width: 640px) { .cp-lb-stage { padding: 0; } .cp-lb-nav { display: none; } }
 
-.cl-tl-dot {
-  position: relative;
-  z-index: 2;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: #fff;
-  border: 2px solid #D1D5DB;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  color: #9CA3AF;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-.cl-tl-done .cl-tl-dot {
-  background: #1D9E75;
-  border-color: #1D9E75;
-  color: #fff;
-}
-.cl-tl-now .cl-tl-dot {
-  background: #BA7517;
-  border-color: #BA7517;
-  color: #fff;
-  box-shadow: 0 0 0 4px rgba(186, 117, 23, 0.18);
-  animation: cl-pulse 2s ease-in-out infinite;
-}
-@keyframes cl-pulse {
-  0%, 100% { box-shadow: 0 0 0 4px rgba(186, 117, 23, 0.18); }
-  50%      { box-shadow: 0 0 0 8px rgba(186, 117, 23, 0.06); }
-}
-.cl-tl-upcoming .cl-tl-dot {
-  background: #fff;
-  border-color: #D1D5DB;
-}
+/* ── ปรากฏตัวทีละการ์ด ── */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--cp-ease), transform .7s var(--cp-ease); }
+.reveal.in { opacity: 1; transform: none; }
 
-.cl-tl-body { padding-top: 2px; min-width: 0; }
-.cl-tl-name {
-  font-size: 16px;
-  font-weight: 600;
-  color: #1F2937;
-  line-height: 1.35;
-  margin-bottom: 3px;
-}
-.cl-tl-done .cl-tl-name { color: #1F2937; }
-.cl-tl-now .cl-tl-name { color: #1F3864; }
-.cl-tl-upcoming .cl-tl-name { color: #6B7280; font-weight: 500; }
+/* โมดัลแชร์ */
+.cp-share-code { font-family: 'Inter', ui-monospace, monospace; font-size: 2rem; font-weight: 600; letter-spacing: .18em; text-align: center; color: var(--color-slate-900); padding: 14px; border-radius: 14px; background: var(--color-slate-50); border: 1px dashed var(--color-slate-300); }
+.cp-qr { display: grid; place-items: center; padding: 14px; background: #fff; border-radius: 16px; border: 1px solid var(--color-slate-200); width: 212px; height: 212px; margin: 0 auto; }
+.cp-qr svg { width: 180px; height: 180px; }
+.cp-share-row { display: flex; gap: 8px; margin-top: 10px; }
+.cp-share-row input { flex: 1; min-width: 0; font-size: 12.5px; }
+.cp-warn { display: flex; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--color-warning-50); color: var(--color-warning-700); font-size: 12.5px; line-height: 1.6; margin-top: 14px; }
+.cp-warn i { width: 16px; height: 16px; margin-top: 2px; }
+.cp-kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 13.5px; margin-top: 14px; padding: 14px; border-radius: 12px; background: var(--color-slate-50); }
+.cp-kv dt { color: var(--color-slate-500); }
+.cp-kv dd { margin: 0; color: var(--color-slate-800); font-weight: 500; }
+.cp-modal-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+.cp-modal-actions .btn { flex: 1; justify-content: center; min-height: 44px; }
 
-.cl-tl-meta {
-  font-size: 13px;
-  color: #8A8578;
+@media (max-width: 640px) {
+  .cp-stats { gap: 8px; }
+  .cp-stat { padding: 12px; }
+  .cp-stat b { font-size: 1.45rem; }
+  .cp-chips { width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .cp-preview-sub { display: none; }
+  .cp-brand-text small { display: none; }
+  .cp-gallery { padding: 16px 16px 0; columns: 2 140px; column-gap: 10px; }
+  .cp-fig { margin-bottom: 10px; border-radius: 12px; }
+  .cp-rd-hero { padding: 22px 18px 18px; }
 }
-.cl-tl-meta-now {
-  display: inline-block;
-  background: #FDF2E3;
-  color: #BA7517;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 3px 10px;
-  border-radius: 99px;
-  margin-top: 4px;
-}
-.cl-tl-meta-done {
-  color: #1D9E75;
-  font-weight: 500;
-}
-
-/* ============================================================
-   SECTION 4 — PAYMENTS (งวดงาน)
-   ============================================================ */
-.cl-pay-list { display: flex; flex-direction: column; gap: 12px; }
-
-.cl-pay {
-  background: #fff;
-  border-radius: 14px;
-  padding: 16px 18px;
-  border: 1px solid #EEEAE0;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.03);
-  transition: transform .15s ease, box-shadow .15s ease;
-  position: relative;
-  overflow: hidden;
-}
-.cl-pay::before {
-  content: '';
-  position: absolute;
-  left: 0; top: 0; bottom: 0;
-  width: 4px;
-  background: #E5E7EB;
-}
-.cl-pay-paid::before { background: #1D9E75; }
-.cl-pay-next::before { background: #BA7517; }
-.cl-pay-next {
-  box-shadow: 0 4px 16px rgba(186, 117, 23, 0.08);
-  border-color: #F4E4C8;
-}
-
-.cl-pay-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 6px;
-}
-.cl-pay-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.cl-pay-status-ico {
-  font-size: 14px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  font-weight: 700;
-}
-.cl-pay-paid .cl-pay-status-ico { background: #D1FAE5; color: #1D9E75; }
-.cl-pay-next .cl-pay-status-ico { background: #FDF2E3; color: #BA7517; }
-.cl-pay-upcoming .cl-pay-status-ico { background: #F3F4F6; color: #9CA3AF; }
-
-.cl-pay-name {
-  font-size: 16px;
-  font-weight: 600;
-  color: #1F2937;
-  line-height: 1.3;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.cl-pay-upcoming .cl-pay-name { color: #6B7280; font-weight: 500; }
-
-.cl-pay-badge {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 3px 9px;
-  border-radius: 99px;
-  flex-shrink: 0;
-  letter-spacing: 0.2px;
-}
-.cl-pay-paid .cl-pay-badge { background: #D1FAE5; color: #065F46; }
-.cl-pay-next .cl-pay-badge { background: #FDF2E3; color: #92560F; }
-.cl-pay-upcoming .cl-pay-badge { background: #F3F4F6; color: #6B7280; }
-
-.cl-pay-amount {
-  font-size: 22px;
-  font-weight: 700;
-  color: #1F3864;
-  letter-spacing: -0.3px;
-  margin-bottom: 4px;
-}
-.cl-pay-upcoming .cl-pay-amount { color: #6B7280; font-weight: 600; }
-
-.cl-pay-meta {
-  font-size: 13px;
-  color: #6B7280;
-  line-height: 1.5;
-}
-.cl-pay-cond {
-  font-size: 13px;
-  color: #8A8578;
-  font-style: italic;
-  margin-top: 4px;
-  padding-top: 6px;
-  border-top: 1px dashed #F3F0E6;
-}
-.cl-pay-evidence {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px dashed #F3F0E6;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.cl-pay-ev-link {
-  font-size: 12px;
-  font-weight: 600;
-  color: #0d6e4f;
-  background: #e8f6f0;
-  border: 1px solid #b6e6d2;
-  border-radius: 8px;
-  padding: 4px 10px;
-  text-decoration: none;
-}
-
-/* ============================================================
-   SECTION 5 — CONTACT PM
-   ============================================================ */
-.cl-contact {
-  background: #fff;
-  border-radius: 16px;
-  padding: 22px 20px;
-  border: 1px solid #EEEAE0;
-  box-shadow: 0 2px 14px rgba(0,0,0,0.04);
-}
-.cl-contact-pm {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 18px;
-}
-.cl-contact-avatar {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #1F3864, #0C447C);
-  color: #fff;
-  font-size: 22px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.cl-contact-info { min-width: 0; }
-.cl-contact-name {
-  font-size: 17px;
-  font-weight: 600;
-  color: #1F2937;
-  margin-bottom: 2px;
-}
-.cl-contact-role {
-  font-size: 13px;
-  color: #8A8578;
-}
-
-.cl-contact-btns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.cl-contact-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 52px;
-  padding: 0 14px;
-  border-radius: 14px;
-  font-size: 15px;
-  font-weight: 600;
-  color: #fff;
-  text-decoration: none;
-  transition: transform .12s ease, box-shadow .15s ease;
-  font-family: inherit;
-}
-.cl-contact-btn:active { transform: scale(0.97); }
-.cl-btn-line {
-  background: linear-gradient(135deg, #1D9E75, #16855F);
-  box-shadow: 0 3px 10px rgba(29, 158, 117, 0.22);
-}
-.cl-btn-line:hover { box-shadow: 0 5px 14px rgba(29, 158, 117, 0.28); }
-.cl-btn-call {
-  background: linear-gradient(135deg, #1F3864, #0C447C);
-  box-shadow: 0 3px 10px rgba(31, 56, 100, 0.22);
-}
-.cl-btn-call:hover { box-shadow: 0 5px 14px rgba(31, 56, 100, 0.28); }
-
-.cl-contact-note {
-  text-align: center;
-  font-size: 13px;
-  color: #8A8578;
-  margin-top: 16px;
-  line-height: 1.5;
-}
-
-/* ============================================================
-   FOOTER
-   ============================================================ */
-.cl-footer {
-  text-align: center;
-  padding: 16px 20px 30px;
-  color: #8A8578;
-}
-.cl-footer-thanks {
-  font-size: 14px;
-  font-weight: 500;
-  color: #6B7280;
-  margin-bottom: 4px;
-}
-.cl-footer-brand {
-  font-size: 12px;
-  color: #8A8578;
-  letter-spacing: 0.4px;
-}
-
-/* ============================================================
-   SKELETON LOADING
-   ============================================================ */
-.cl-sk {
-  background: linear-gradient(90deg, #ECEAE3 0%, #F5F3EC 50%, #ECEAE3 100%);
-  background-size: 200% 100%;
-  animation: cl-shimmer 1.4s ease-in-out infinite;
-  border-radius: 8px;
-}
-@keyframes cl-shimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-.cl-sk-line { height: 14px; margin-bottom: 8px; }
-.cl-sk-line.w-80 { width: 80%; }
-.cl-sk-line.w-60 { width: 60%; }
-.cl-sk-line.w-40 { width: 40%; }
-.cl-sk-cover { width: 100%; aspect-ratio: 16/9; border-radius: 16px; margin-bottom: 20px; }
-.cl-sk-card { height: 90px; margin-bottom: 12px; border-radius: 14px; }
-.cl-sk-photo { width: 220px; aspect-ratio: 4/3; border-radius: 12px; flex-shrink: 0; }
-
-/* ============================================================
-   ERROR SCREEN
-   ============================================================ */
-.cl-err {
-  text-align: center;
-  padding: 60px 24px;
-}
-.cl-err-ico {
-  font-size: 52px;
-  margin-bottom: 16px;
-  opacity: 0.6;
-}
-.cl-err-title {
-  font-size: 19px;
-  font-weight: 600;
-  color: #1F2937;
-  margin-bottom: 8px;
-}
-.cl-err-msg {
-  font-size: 15px;
-  color: #6B7280;
-  margin-bottom: 24px;
-  line-height: 1.5;
-}
-.cl-err-btns {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-width: 280px;
-  margin: 0 auto;
-}
-.cl-err-btn {
-  min-height: 52px;
-  padding: 0 18px;
-  border-radius: 14px;
-  font-size: 15px;
-  font-weight: 600;
-  font-family: inherit;
-  transition: transform .12s ease;
-}
-.cl-err-btn:active { transform: scale(0.97); }
-.cl-err-btn-primary {
-  background: #1F3864;
-  color: #fff;
-}
-.cl-err-btn-secondary {
-  background: #fff;
-  color: #1F3864;
-  border: 1.5px solid #D1D5DB;
-}
-
-/* ============================================================
-   CONFIRM DIALOG (self-contained — แทน browser confirm())
-   ============================================================ */
-.cl-cf {
-  position: fixed;
-  inset: 0;
-  background: rgba(17, 24, 39, 0.45);
-  z-index: 9998;
-  display: none;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 16px;
-  animation: cl-fade .2s ease;
-}
-.cl-cf.on { display: flex; }
-@media (min-width: 481px) {
-  .cl-cf { align-items: center; }
-}
-.cl-cf-box {
-  background: #fff;
-  border-radius: 18px;
-  padding: 24px 22px 18px;
-  width: 100%;
-  max-width: 360px;
-  box-shadow: 0 12px 40px rgba(0,0,0,0.18);
-  animation: cl-cf-rise .25s cubic-bezier(.16,1,.3,1);
-}
-@keyframes cl-cf-rise {
-  from { opacity: 0; transform: translateY(20px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.cl-cf-ico {
-  font-size: 32px;
-  text-align: center;
-  margin-bottom: 10px;
-}
-.cl-cf-title {
-  font-size: 17px;
-  font-weight: 600;
-  color: #1F2937;
-  text-align: center;
-  margin-bottom: 6px;
-}
-.cl-cf-desc {
-  font-size: 14px;
-  color: #6B7280;
-  text-align: center;
-  margin-bottom: 20px;
-  line-height: 1.5;
-}
-.cl-cf-btns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.cl-cf-btn {
-  min-height: 48px;
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: 600;
-  font-family: inherit;
-  transition: transform .12s ease;
-}
-.cl-cf-btn:active { transform: scale(0.97); }
-.cl-cf-btn-cancel { background: #F3F4F6; color: #4B5563; }
-.cl-cf-btn-primary { background: #1F3864; color: #fff; }
-.cl-cf-btn-warn { background: #E24B4A; color: #fff; }
-
-/* ============================================================
-   LIGHTBOX (photo full-screen)
-   ============================================================ */
-.cl-lb {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.92);
-  z-index: 9999;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  animation: cl-fade .25s ease;
-}
-.cl-lb.on { display: flex; }
-@keyframes cl-fade {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-.cl-lb-close, .cl-lb-share {
-  position: absolute;
-  top: 16px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.15);
-  color: #fff;
-  font-size: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  z-index: 2;
-  transition: background .15s, transform .12s;
-}
-.cl-lb-close { right: 16px; }
-.cl-lb-share { left: 16px; }
-.cl-lb-close:hover, .cl-lb-share:hover { background: rgba(255,255,255,0.25); }
-.cl-lb-share:active, .cl-lb-close:active { transform: scale(0.92); }
-.cl-lb-img {
-  max-width: 100%;
-  max-height: 80vh;
-  object-fit: contain;
-  border-radius: 8px;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-user-drag: none;
-}
-.cl-lb-cap {
-  position: absolute;
-  left: 0; right: 0;
-  bottom: 24px;
-  text-align: center;
-  color: #fff;
-  font-size: 14px;
-  padding: 0 60px;
-  text-shadow: 0 1px 4px rgba(0,0,0,0.5);
-}
-.cl-lb-nav {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 44px;
-  height: 64px;
-  border-radius: 12px;
-  background: rgba(255,255,255,0.12);
-  color: #fff;
-  font-size: 26px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  transition: background .15s, transform .12s;
-  z-index: 2;
-}
-.cl-lb-nav:hover { background: rgba(255,255,255,0.22); }
-.cl-lb-nav:active { transform: translateY(-50%) scale(0.92); }
-.cl-lb-prev { left: 12px; }
-.cl-lb-next { right: 12px; }
-.cl-lb-counter {
-  position: absolute;
-  top: 22px;
-  left: 50%;
-  transform: translateX(-50%);
-  color: rgba(255,255,255,0.8);
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.3px;
-}
-@media (max-width: 380px) {
-  .cl-lb-nav { width: 38px; height: 56px; font-size: 22px; }
-  .cl-lb-prev { left: 8px; }
-  .cl-lb-next { right: 8px; }
-}
-
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
-@media (min-width: 481px) {
-  .cl-shell {
-    margin-top: 24px;
-    margin-bottom: 24px;
-    border-radius: 24px;
-    box-shadow: 0 6px 40px rgba(31, 56, 100, 0.08);
-    min-height: calc(100vh - 48px);
-    overflow: hidden;
-  }
-  body { background: #ECEAE3; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cl-sec { transition: none; opacity: 1; transform: none; }
-  .cl-tl-now .cl-tl-dot { animation: none; }
-  .cl-sk { animation: none; }
-}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; } }
 </style>
 </head>
-<body>
+<body class="cp">
 
-<div class="cl-shell" id="clShell">
-
-  <!-- TOP BAR -->
-  <div class="cl-topbar">
-    <div class="cl-brand">
-      <div class="cl-brand-mark">DT</div>
-      <span>designterior</span>
-    </div>
-    <div class="cl-topbar-right">
-      <button class="cl-refresh" id="refreshBtn" onclick="refreshData()" aria-label="อัปเดต">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 12a9 9 0 1 1-3.51-7.13"/>
-          <polyline points="21 4 21 10 15 10"/>
-        </svg>
-      </button>
-      <button class="cl-logout" onclick="doLogout()">ออกจากระบบ</button>
+  <!-- แถบพรีวิว — แสดงเฉพาะทีมงาน -->
+  <div class="cp-preview" id="previewBar" hidden>
+    <div class="cp-wrap cp-preview-in">
+      <span class="cp-preview-tag"><i data-lucide="eye"></i> โหมดพรีวิว — นี่คือสิ่งที่เจ้าบ้านเห็น</span>
+      <span class="cp-preview-sub">ตัวเลขเงินและข้อมูลภายในถูกซ่อนจากเจ้าบ้านทั้งหมด</span>
+      <div class="cp-preview-actions" id="previewActions"></div>
     </div>
   </div>
 
-  <!-- LOADING SKELETON -->
-  <div id="clLoading">
-    <div style="padding: 4px 20px 0;">
-      <div class="cl-sk cl-sk-line w-40" style="height: 13px;"></div>
-      <div class="cl-sk cl-sk-line w-80" style="height: 28px; margin-bottom: 20px;"></div>
-      <div class="cl-sk cl-sk-cover"></div>
-      <div class="cl-sk cl-sk-card"></div>
-    </div>
-    <div style="padding: 24px 20px 0;">
-      <div class="cl-sk cl-sk-line w-40"></div>
-      <div style="display: flex; gap: 12px; overflow: hidden;">
-        <div class="cl-sk cl-sk-photo"></div>
-        <div class="cl-sk cl-sk-photo"></div>
+  <header class="cp-top" id="topBar">
+    <div class="cp-wrap cp-top-in">
+      <div class="cp-brand">
+        <div class="cp-brand-mark"><i data-lucide="house"></i></div>
+        <div class="cp-brand-text">DESIGNTERIOR<small>Home Progress</small></div>
       </div>
+      <button class="cp-icon-btn" id="logoutBtn" hidden><i data-lucide="log-out"></i><span>ออกจากระบบ</span></button>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- โครงโหลด (skeleton) -->
+    <section class="cp-hero no-photo"><div class="cp-wrap cp-hero-in">
+      <div class="cp-skel" style="width:180px;height:28px;border-radius:99px;background:rgba(255,255,255,.08)"></div>
+      <div class="cp-skel" style="width:min(520px,80%);height:56px;margin-top:22px;background:rgba(255,255,255,.08)"></div>
+      <div class="cp-skel" style="width:min(380px,60%);height:18px;margin-top:16px;background:rgba(255,255,255,.06)"></div>
+    </div></section>
+    <section class="cp-section"><div class="cp-wrap"><div class="cp-grid">
+      <div class="cp-skel-card"><div class="cp-skel" style="aspect-ratio:16/10;border-radius:0"></div><div style="padding:18px"><div class="cp-skel" style="height:18px;width:60%"></div><div class="cp-skel" style="height:12px;width:40%;margin-top:10px"></div></div></div>
+      <div class="cp-skel-card"><div class="cp-skel" style="aspect-ratio:16/10;border-radius:0"></div><div style="padding:18px"><div class="cp-skel" style="height:18px;width:55%"></div><div class="cp-skel" style="height:12px;width:35%;margin-top:10px"></div></div></div>
+      <div class="cp-skel-card"><div class="cp-skel" style="aspect-ratio:16/10;border-radius:0"></div><div style="padding:18px"><div class="cp-skel" style="height:18px;width:65%"></div><div class="cp-skel" style="height:12px;width:45%;margin-top:10px"></div></div></div>
+    </div></div></section>
+  </main>
+
+  <footer class="cp-foot">
+    <div class="cp-wrap cp-foot-in">
+      <div>
+        <div class="cp-foot-brand">DESIGNTERIOR</div>
+        <p>ความคืบหน้าในหน้านี้คำนวณอัตโนมัติจากงานที่ทีมช่างบันทึกที่หน้างานจริงทุกวัน · ภาพทุกภาพคัดเลือกโดยทีมงานของเรา</p>
+      </div>
+      <div class="cp-foot-note"><i data-lucide="shield-check"></i> หน้านี้เปิดได้เฉพาะบ้านของคุณ</div>
+    </div>
+  </footer>
+
+  <!-- รายละเอียดห้อง -->
+  <div class="cp-sheet" id="roomSheet" aria-hidden="true">
+    <div class="cp-sheet-bd" data-close="room"></div>
+    <div class="cp-panel" role="dialog" aria-modal="true" aria-labelledby="roomSheetTitle">
+      <span class="cp-grab"></span>
+      <div class="cp-panel-head"><h3 id="roomSheetTitle">ห้อง</h3><button class="cp-x" data-close="room" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+      <div class="cp-panel-body" id="roomSheetBody"></div>
+    </div>
+  </div>
+
+  <!-- ตัวเลือกรูปจากคลัง (ทีมงาน) -->
+  <div class="cp-sheet picker" id="pickSheet" aria-hidden="true">
+    <div class="cp-sheet-bd" data-close="pick"></div>
+    <div class="cp-panel" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+      <span class="cp-grab"></span>
+      <div class="cp-panel-head"><h3 id="pickTitle">เลือกรูปให้เจ้าบ้าน</h3><button class="cp-x" data-close="pick" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+      <div class="cp-panel-body" id="pickBody" style="padding-bottom:0"></div>
     </div>
   </div>
 
-  <!-- ERROR SCREEN -->
-  <div id="clError" style="display: none;">
-    <div class="cl-err">
-      <div class="cl-err-ico">🌐</div>
-      <div class="cl-err-title">เชื่อมต่อไม่สำเร็จ</div>
-      <div class="cl-err-msg" id="clErrMsg">ลองรีเฟรชหน้านี้อีกครั้ง<br>ถ้ายังไม่ได้ ติดต่อ PM ได้เลยค่ะ</div>
-      <div class="cl-err-btns">
-        <button class="cl-err-btn cl-err-btn-primary" onclick="location.reload()">ลองใหม่อีกครั้ง</button>
-        <a class="cl-err-btn cl-err-btn-secondary" id="clErrCall" href="#" style="display:none;align-items:center;justify-content:center;text-decoration:none;">โทรหา PM</a>
-      </div>
+  <!-- ดูภาพเต็มจอ -->
+  <div class="cp-lb" id="lb" role="dialog" aria-modal="true" aria-label="ดูภาพ">
+    <div class="cp-lb-top"><span class="cp-lb-count" id="lbCount"></span><button class="cp-x" id="lbClose" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+    <div class="cp-lb-stage" id="lbStage">
+      <img id="lbImg" alt="">
+      <button class="cp-lb-nav prev" id="lbPrev" aria-label="ภาพก่อนหน้า"><i data-lucide="chevron-left"></i></button>
+      <button class="cp-lb-nav next" id="lbNext" aria-label="ภาพถัดไป"><i data-lucide="chevron-right"></i></button>
     </div>
+    <div class="cp-lb-cap" id="lbCap"></div>
   </div>
-
-  <!-- MAIN CONTENT -->
-  <div id="clMain" style="display: none;">
-
-    <!-- SECTION 1 — HERO -->
-    <section class="cl-sec cl-hero" id="secHero">
-      <div class="cl-hero-greet" id="heroGreet">สวัสดี</div>
-      <h1 class="cl-hero-title" id="heroTitle">โครงการของคุณ</h1>
-
-      <div class="cl-hero-cover" id="heroCover">
-        <!-- filled by JS -->
-      </div>
-
-      <div class="cl-hero-info">
-        <div class="cl-hero-row">
-          <div class="cl-hero-row-ico">🏗️</div>
-          <div class="cl-hero-row-body">
-            <div class="cl-hero-row-label">ตอนนี้อยู่ในช่วง</div>
-            <div class="cl-hero-row-value" id="heroPhase">—</div>
-          </div>
-        </div>
-        <div class="cl-hero-row">
-          <div class="cl-hero-row-ico">📅</div>
-          <div class="cl-hero-row-body">
-            <div class="cl-hero-row-label">คาดว่าเสร็จ</div>
-            <div class="cl-hero-row-value" id="heroDue">—</div>
-          </div>
-        </div>
-        <div class="cl-hero-row" id="heroTeamsRow">
-          <div class="cl-hero-row-ico">👷</div>
-          <div class="cl-hero-row-body">
-            <div class="cl-hero-row-label">วันนี้ที่หน้างาน</div>
-            <div class="cl-hero-row-value" id="heroTeams">—</div>
-            <div class="cl-hero-row-value-sub" id="heroTeamsSub" style="display:none;"></div>
-          </div>
-          <div class="cl-hero-row-chev" id="heroTeamsChev" style="display:none;">›</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 2 — PHOTO STRIP -->
-    <section class="cl-sec" id="secPhotos">
-      <div class="cl-sec-h"><span class="cl-sec-h-ico">📸</span> งานล่าสุด</div>
-      <div id="photosContainer">
-        <div class="cl-photos-scroll" id="photosScroll"></div>
-      </div>
-    </section>
-
-    <!-- SECTION 3 — TIMELINE -->
-    <section class="cl-sec" id="secTimeline">
-      <div class="cl-sec-h"><span class="cl-sec-h-ico">🎯</span> ผังงาน</div>
-      <div class="cl-tl" id="timelineWrap"></div>
-    </section>
-
-    <!-- SECTION 4 — PAYMENTS -->
-    <section class="cl-sec" id="secPayments">
-      <div class="cl-sec-h"><span class="cl-sec-h-ico">💰</span> งวดงาน</div>
-      <div class="cl-pay-list" id="paymentsList"></div>
-    </section>
-
-    <!-- SECTION 5 — CONTACT -->
-    <section class="cl-sec" id="secContact">
-      <div class="cl-sec-h"><span class="cl-sec-h-ico">📞</span> ติดต่อทีมงาน</div>
-      <div class="cl-contact">
-        <div class="cl-contact-pm">
-          <div class="cl-contact-avatar" id="pmAvatar">ด</div>
-          <div class="cl-contact-info">
-            <div class="cl-contact-name" id="pmName">คุณดิเรก สีหา</div>
-            <div class="cl-contact-role">Project Manager</div>
-          </div>
-        </div>
-        <div class="cl-contact-btns">
-          <a class="cl-contact-btn cl-btn-line" id="pmLine" href="#">
-            <span>💬</span><span>ไลน์</span>
-          </a>
-          <a class="cl-contact-btn cl-btn-call" id="pmCall" href="tel:0812345678">
-            <span>📞</span><span>โทร</span>
-          </a>
-        </div>
-        <div class="cl-contact-note">เปิดดูตอนนี้แล้ว — มีคำถามทักได้เลยค่ะ</div>
-      </div>
-    </section>
-
-    <!-- FOOTER -->
-    <div class="cl-footer">
-      <div class="cl-footer-thanks">ขอบคุณที่ไว้วางใจ</div>
-      <div class="cl-footer-brand">designterior co.ltd · ดีไซน์ ทีเรีย</div>
-    </div>
-
-  </div><!-- /clMain -->
-</div><!-- /clShell -->
-
-<!-- CONFIRM DIALOG -->
-<div class="cl-cf" id="clConfirm">
-  <div class="cl-cf-box">
-    <div class="cl-cf-ico" id="cfIco">👋</div>
-    <div class="cl-cf-title" id="cfTitle">ยืนยัน</div>
-    <div class="cl-cf-desc" id="cfDesc"></div>
-    <div class="cl-cf-btns">
-      <button class="cl-cf-btn cl-cf-btn-cancel" id="cfBtnCancel">ยกเลิก</button>
-      <button class="cl-cf-btn cl-cf-btn-primary" id="cfBtnOk">ยืนยัน</button>
-    </div>
-  </div>
-</div>
-
-<!-- LIGHTBOX -->
-<div class="cl-lb" id="lightbox" onclick="closeLightbox(event)">
-  <button class="cl-lb-share" id="lbShare" onclick="lbShare(event)" aria-label="แชร์" style="display:none;">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
-      <polyline points="16 6 12 2 8 6"/>
-      <line x1="12" y1="2" x2="12" y2="15"/>
-    </svg>
-  </button>
-  <button class="cl-lb-close" onclick="closeLightbox(event)" aria-label="ปิด">×</button>
-  <div class="cl-lb-counter" id="lbCounter" style="display:none;"></div>
-  <button class="cl-lb-nav cl-lb-prev" id="lbPrev" onclick="lbNav(-1, event)" aria-label="ก่อนหน้า" style="display:none;">‹</button>
-  <img class="cl-lb-img" id="lbImg" src="" alt="">
-  <button class="cl-lb-nav cl-lb-next" id="lbNext" onclick="lbNav(1, event)" aria-label="ถัดไป" style="display:none;">›</button>
-  <div class="cl-lb-cap" id="lbCap"></div>
-</div>
 
 <script src="js/config.js"></script>
 <script src="js/api.js"></script>
 <script src="js/auth.js"></script>
-<!-- ⚠️ 2026-08-29: ต้องมี state.js ไม่งั้น api.js หา state.projectId ไม่เจอแล้ว fallback
-     เป็น 'bow-house' ตายตัว → เจ้าบ้านของโครงการอื่นจะเห็นข้อมูลบ้านคุณโบว์ -->
+<!-- state.js = อ่าน ?project= ให้ทีมงานพรีวิวบ้านที่ถูกต้อง (เจ้าบ้าน: เซิร์ฟเวอร์ทับเป็นบ้านของตัวเองเสมอ) -->
 <script src="js/state.js"></script>
 <script src="js/modal.js"></script>
+<script src="vendor/lucide/lucide.min.js"></script>
+<script src="vendor/qrcode/qrcode.js"></script>
 <script>
 // ============================================================
-// CLIENT VIEW — main script
+// CLIENT PORTAL — สคริปต์หลัก
 // ============================================================
+(function () {
+  'use strict';
 
-// 1) Auth guard
-// เดิม requireAuth('client') = ใครไม่ใช่ลูกค้าโดนเด้งออกพร้อม alert
-// แต่เมนูข้าง "มุมมองลูกค้า" โชว์ให้พนักงานทุกคน → กดแล้วตันทุกครั้ง (เจ้าของงานถามถึง)
-// ตอนนี้: ลูกค้าเห็นเป็นหน้าจริง · ทีมงานเห็นเป็น "พรีวิว" พร้อมแถบบอกให้ชัด
-if (!Auth.requireAuth()) {
-  // requireAuth จะ redirect ไป index.html อยู่แล้ว
-}
-const CL_IS_PREVIEW = Auth.getRole() !== 'client';
+  const CP = {
+    data: null,
+    isStaff: false,
+    canManage: false,
+    edit: false,          // โหมดจัดรูป (ทีมงานหัวหน้า)
+    filter: 'all',
+    room: null,           // ชื่อห้องที่เปิดอยู่
+    gallery: null,        // แคชคลังรูปของโครงการ (โหลดตอนเปิดตัวเลือกรูปครั้งแรก)
+    lb: { list: [], i: 0 },
+  };
 
-if (CL_IS_PREVIEW) {
-  document.addEventListener('DOMContentLoaded', function () {
-    const pid = (typeof state !== 'undefined' && state.projectId) ? state.projectId : 'bow-house';
-    const bar = document.createElement('div');
-    bar.setAttribute('style',
-      'position:sticky;top:0;z-index:9999;background:#1e293b;color:#fff;padding:10px 14px;' +
-      'font-size:13px;line-height:1.5;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;');
-    bar.innerHTML = '👁️ <b>พรีวิว — นี่คือสิ่งที่เจ้าบ้านเห็น</b>' +
-      '<span style="opacity:.75">ตัวเลขเงินและงานภายในถูกซ่อนไว้จากเจ้าบ้าน</span>' +
-      '<a href="dashboard.html?project=' + encodeURIComponent(pid) + '" ' +
-      'style="color:#93c5fd;text-decoration:underline;white-space:nowrap">← กลับแดชบอร์ด</a>';
-    document.body.insertBefore(bar, document.body.firstChild);
-  });
-}
-
-// ─────────────────────────────────────────────
-// State
-// ─────────────────────────────────────────────
-const clState = {
-  overview: null,
-  photos: [],
-  milestones: [],
-  payments: []
-};
-
-// ─────────────────────────────────────────────
-// Utils
-// ─────────────────────────────────────────────
-const THAI_MONTHS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.',
-                     'ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-const THAI_MONTHS_FULL = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน',
-                          'กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
-
-function parseDate(v) {
-  if (!v) return null;
-  if (v instanceof Date) return v;
-  const d = new Date(v);
-  return isNaN(d.getTime()) ? null : d;
-}
-
-// "ส.ค. 2026"
-function formatThaiMonthYear(v) {
-  const d = parseDate(v);
-  if (!d) return '—';
-  const yearBE = d.getFullYear() + 543;
-  return THAI_MONTHS[d.getMonth()] + ' ' + yearBE;
-}
-
-// "15 มิ.ย."
-function formatThaiDayMonth(v) {
-  const d = parseDate(v);
-  if (!d) return '';
-  return d.getDate() + ' ' + THAI_MONTHS[d.getMonth()];
-}
-
-// "15 มิ.ย. 2026"
-function formatThaiFull(v) {
-  const d = parseDate(v);
-  if (!d) return '';
-  return d.getDate() + ' ' + THAI_MONTHS[d.getMonth()] + ' ' + (d.getFullYear() + 543);
-}
-
-// "2 ชม.ที่แล้ว" / "เมื่อวาน" / "3 วันที่แล้ว"
-function relativeTime(v) {
-  const d = parseDate(v);
-  if (!d) return '';
-  const diff = Date.now() - d.getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return 'เมื่อสักครู่';
-  if (mins < 60) return mins + ' นาทีที่แล้ว';
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return hrs + ' ชม.ที่แล้ว';
-  const days = Math.floor(hrs / 24);
-  if (days === 1) return 'เมื่อวาน';
-  if (days < 7) return days + ' วันที่แล้ว';
-  return formatThaiFull(v);
-}
-
-function formatBaht(n) {
-  if (typeof n !== 'number') n = Number(n) || 0;
-  return n.toLocaleString('en-US') + ' ฿';
-}
-
-function escapeHtml(s) {
-  if (s == null) return '';
-  return String(s)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
-
-// safely first char of name (Thai-friendly)
-function firstChar(s) {
-  if (!s) return '?';
-  // ดึงตัวอักษรแรก (รองรับ Thai)
-  return String(s).trim().charAt(0).toUpperCase();
-}
-
-// ─────────────────────────────────────────────
-// Full data cache — stale-while-revalidate
-// เปิดเว็บครั้งถัดไป → render จาก cache ทันที (ไม่ต้องรอ network)
-// แล้วค่อย fetch ใหม่ background พอได้ data ใหม่ค่อย re-render
-// ─────────────────────────────────────────────
-const CACHE_KEY = 'dstr_v2_client_cache';
-const CACHE_VERSION = 1;
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000;  // 24 ชั่วโมง
-
-function saveDataCache() {
-  try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({
-      v: CACHE_VERSION,
-      t: Date.now(),
-      overview:   clState.overview,
-      photos:     clState.photos,
-      milestones: clState.milestones,
-      payments:   clState.payments
-    }));
-  } catch (e) {
-    // QuotaExceededError หรือ localStorage ใช้ไม่ได้ — เงียบ
+  // ── ตัวช่วย ────────────────────────────────────────────
+  const $ = (s, r) => (r || document).querySelector(s);
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const icons = () => { if (window.lucide) lucide.createIcons(); };
+  const TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  function thDate(s) {
+    const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return '';
+    return Number(m[3]) + ' ' + TH_M[Number(m[2]) - 1] + ' ' + (Number(m[1]) + 543);
   }
-}
-
-function loadDataCache() {
-  try {
-    const raw = localStorage.getItem(CACHE_KEY);
-    if (!raw) return null;
-    const c = JSON.parse(raw);
-    if (!c || c.v !== CACHE_VERSION) return null;
-    if (Date.now() - c.t > CACHE_TTL_MS) return null;
-    return c;
-  } catch (e) { return null; }
-}
-
-// ─────────────────────────────────────────────
-// PM contact cache — เก็บไว้สำหรับ error screen ตอนเชื่อม backend ไม่ได้
-// (ครั้งถัดไปที่ error เกิดขึ้นก่อนโหลด overview ทัน เราจะมีเบอร์ให้กดเลย)
-// ─────────────────────────────────────────────
-const PM_CACHE_KEY = 'dstr_v2_pm_contact';
-
-function savePmCache(o) {
-  if (!o) return;
-  try {
-    localStorage.setItem(PM_CACHE_KEY, JSON.stringify({
-      pm_name:    o.pm_name    || '',
-      pm_phone:   o.pm_phone   || '',
-      pm_line_id: o.pm_line_id || ''
-    }));
-  } catch (e) {}
-}
-
-function loadPmCache() {
-  try {
-    const raw = localStorage.getItem(PM_CACHE_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch (e) { return null; }
-}
-
-// แสดงปุ่ม "โทรหา PM" ใน error screen ถ้ามีเบอร์ใน cache
-function applyErrorScreenContact() {
-  const pm = (clState.overview && clState.overview.pm_phone)
-    ? { pm_phone: clState.overview.pm_phone }
-    : loadPmCache();
-  const callBtn = document.getElementById('clErrCall');
-  if (pm && pm.pm_phone) {
-    callBtn.href = 'tel:' + String(pm.pm_phone).replace(/[^0-9+]/g, '');
-    callBtn.style.display = 'flex';
-  } else {
-    callBtn.style.display = 'none';
+  function relDate(s) {
+    const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return '';
+    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    const t = new Date(); t.setHours(0, 0, 0, 0);
+    const diff = Math.round((t - d) / 86400000);
+    if (diff === 0) return 'วันนี้';
+    if (diff === 1) return 'เมื่อวาน';
+    if (diff > 1 && diff < 7) return diff + ' วันที่แล้ว';
+    return thDate(s);
   }
-}
+  const STATUS = {
+    done: 'เสร็จเรียบร้อย',
+    in_progress: 'กำลังดำเนินการ',
+    not_started: 'รอเริ่มงาน',
+    photos_only: 'ภาพจากหน้างาน',
+  };
+  // ไอคอนตามชนิดห้อง (เดาจากชื่อ — ไทย/อังกฤษ)
+  function roomIcon(name) {
+    const n = String(name || '').toLowerCase();
+    if (/นอน|bed/.test(n)) return 'bed-double';
+    if (/ครัว|kitchen|pantry/.test(n)) return 'chef-hat';
+    if (/อาหาร|dining/.test(n)) return 'utensils';
+    if (/นั่งเล่น|รับแขก|living|lounge|family/.test(n)) return 'sofa';
+    if (/ทำงาน|office|study|อ่านหนังสือ/.test(n)) return 'lamp-desk';
+    if (/ทางเข้า|โถง|entrance|foyer|lobby/.test(n)) return 'door-open';
+    if (/น้ำ|bath|toilet|powder/.test(n)) return 'bath';
+    if (/ทีวี|tv|media|ดูหนัง/.test(n)) return 'tv';
+    return 'house';
+  }
+  function sessionOf() { try { return Auth.getSession(); } catch (e) { return null; } }
+  function copyText(t) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(() => true, () => fallback());
+    return Promise.resolve(fallback());
+    function fallback() {
+      const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      ta.remove(); return ok;
+    }
+  }
+  function unwrap(res) {
+    if (!res) throw new Error('ไม่ได้รับข้อมูลจากเซิร์ฟเวอร์');
+    if (res.ok === false) throw new Error(res.error || 'เกิดข้อผิดพลาด');
+    return res.data !== undefined ? res.data : res;
+  }
 
-// ─────────────────────────────────────────────
-// Main loader — fetch ทั้ง 4 endpoints คู่ขนาน
-// opts.silent = true → refresh แบบเงียบ (ไม่แสดง skeleton, ไม่แสดง error screen)
-// ─────────────────────────────────────────────
-async function loadAll(opts) {
-  const silent = !!(opts && opts.silent);
-  try {
-    // Parallel fetch — เร็วกว่า serial 4 รอบ
-    const results = await Promise.allSettled([
-      API.callRead('client_get_overview',   { role: 'client' }),
-      API.callRead('client_get_photos',     { role: 'client', limit: 20 }),
-      API.callRead('client_get_milestones', { role: 'client' }),
-      API.callRead('client_get_payments',   { role: 'client' })
-    ]);
+  // ── เริ่มต้น: ใครเปิดหน้านี้ ─────────────────────────────
+  const s = sessionOf();
+  if (!s) { location.replace('client-login.html'); return; }
+  if (s.role === 'client' && !s.token) {
+    // เซสชันเจ้าบ้านแบบเก่า (รหัสผ่านรวม) ไม่ผูกบ้าน → ให้เข้าใหม่ด้วยรหัสเข้าบ้าน
+    localStorage.removeItem(CONFIG.SESSION_KEY);
+    location.replace('client-login.html'); return;
+  }
+  CP.isStaff = s.role !== 'client';
 
-    const [overviewRes, photosRes, milestonesRes, paymentsRes] = results;
+  if (!CP.isStaff) {
+    const lo = $('#logoutBtn'); lo.hidden = false;
+    lo.addEventListener('click', async () => {
+      const ok = await Modal.confirm({ icon: '👋', iconClass: 'info', title: 'ออกจากระบบ?', desc: 'ครั้งหน้าเปิดลิงก์เดิมหรือกรอกรหัสเข้าบ้านอีกครั้ง', confirmText: 'ออกจากระบบ', confirmClass: 'modal-btn-primary' });
+      if (ok) Auth.logout();
+    });
+  }
 
-    // ตรวจ access denied (auth fail) จาก overview เป็นหลัก
-    const overviewVal = overviewRes.status === 'fulfilled' ? overviewRes.value : null;
-    if (overviewVal && overviewVal.ok === false &&
-        /access.?denied|unauthor/i.test(overviewVal.error || '')) {
-      Auth.logout();
+  function staffPid() { return (typeof state !== 'undefined' && state.projectId) ? state.projectId : 'bow-house'; }
+
+  // ── แถบพรีวิว ────────────────────────────────────────
+  function renderPreviewBar() {
+    if (!CP.isStaff) return;
+    const bar = $('#previewBar'); bar.hidden = false;
+    const pid = encodeURIComponent(staffPid());
+    let html = '';
+    if (CP.canManage) {
+      html += '<button class="cp-pbtn' + (CP.edit ? ' on' : '') + '" id="pvEdit"><i data-lucide="images"></i>' + (CP.edit ? 'กำลังจัดรูป · กดเพื่อเสร็จ' : 'จัดรูปให้เจ้าบ้าน') + '</button>';
+      html += '<button class="cp-pbtn primary" id="pvShare"><i data-lucide="qr-code"></i>แชร์ให้เจ้าบ้าน</button>';
+    }
+    html += '<a class="cp-pbtn" href="dashboard.html?project=' + pid + '"><i data-lucide="arrow-left"></i>กลับแดชบอร์ด</a>';
+    $('#previewActions').innerHTML = html;
+    const e = $('#pvEdit');
+    if (e) e.onclick = () => { CP.edit = !CP.edit; renderPreviewBar(); renderRooms(); if (CP.room) openRoom(CP.room, true); Modal.toast(CP.edit ? 'โหมดจัดรูป: กด "เพิ่มรูป" บนการ์ดห้อง' : 'ออกจากโหมดจัดรูปแล้ว'); };
+    const sh = $('#pvShare'); if (sh) sh.onclick = openShare;
+    icons();
+  }
+
+  // ── โหลดข้อมูล ───────────────────────────────────────
+  async function load(keepScroll) {
+    if (CP.isStaff && !s.token) {
+      renderPreviewBar();
+      showMessage('lock-keyhole', 'ต้องเข้าระบบด้วยบัญชี Google ก่อนจึงจะดูพรีวิวได้',
+        'มุมมองเจ้าบ้านต้องใช้บัตรผ่านของพนักงาน (ล็อกอินด้วย Google) — ล็อกอินแบบรหัสผ่านสำรองดูหน้านี้ไม่ได้',
+        '<a class="btn btn-primary" href="index.html" onclick="localStorage.removeItem(CONFIG.SESSION_KEY)">เข้าระบบด้วย Google</a>');
       return;
     }
-
-    // ถ้า overview fail ทั้งดุ้น → ขึ้น error screen (เฉพาะตอน initial load)
-    if (!overviewVal || (overviewVal.ok === false && !overviewVal.data)) {
-      throw new Error((overviewVal && overviewVal.error) || 'no overview data');
-    }
-
-    clState.overview   = (overviewVal && overviewVal.data) || {};
-    clState.photos     = pickData(photosRes);
-    clState.milestones = pickData(milestonesRes);
-    clState.payments   = pickData(paymentsRes);
-
-    // เก็บข้อมูล PM ไว้สำหรับ error screen รอบหน้า
-    savePmCache(clState.overview);
-    // เก็บ snapshot ทั้งหมดไว้ให้ครั้งหน้าโหลดเร็ว (stale-while-revalidate)
-    saveDataCache();
-
-    renderAll();
-
-    if (!silent) {
-      // initial load: hide loading → show main + เริ่ม reveal
-      document.getElementById('clLoading').style.display = 'none';
-      document.getElementById('clMain').style.display = 'block';
-      initSectionReveal();
-    }
-
-  } catch (err) {
-    console.error('Client view load error:', err);
-    if (silent) {
-      // silent refresh fail → คงข้อมูลเก่าไว้ (ไม่กลับไปหน้า error)
-      throw err;
-    }
-    document.getElementById('clLoading').style.display = 'none';
-    document.getElementById('clError').style.display = 'block';
-    applyErrorScreenContact();
-  }
-}
-
-// ─────────────────────────────────────────────
-// Refresh — ดึงข้อมูลใหม่โดยไม่ reload หน้า
-// ─────────────────────────────────────────────
-let refreshing = false;
-async function refreshData() {
-  if (refreshing) return;
-  refreshing = true;
-  const btn = document.getElementById('refreshBtn');
-  btn.classList.add('spinning');
-  btn.disabled = true;
-  try {
-    await loadAll({ silent: true });
-  } catch (e) {
-    // เงียบ — ผู้ใช้เห็นข้อมูลเก่าต่อ console จะมี log อยู่แล้ว
-  }
-  // หน่วง animation นิดให้ผู้ใช้รู้สึกว่าทำงานเสร็จแล้ว แม้ network เร็วมาก
-  setTimeout(() => {
-    btn.classList.remove('spinning');
-    btn.disabled = false;
-    refreshing = false;
-  }, 400);
-}
-
-// ─────────────────────────────────────────────
-// Auto-update relative time (อัปเดต X ชม.ที่แล้ว) ทุก 60 วินาที
-// ─────────────────────────────────────────────
-function startRelativeTimeTicker() {
-  setInterval(() => {
-    if (document.hidden) return;  // tab inactive — ข้าม
-    if (!clState.overview) return;
-    renderHero();
-    renderPhotos();
-  }, 60000);
-}
-
-function pickData(settled) {
-  if (!settled || settled.status !== 'fulfilled') return [];
-  const v = settled.value;
-  if (!v) return [];
-  if (Array.isArray(v.data)) return v.data;
-  if (Array.isArray(v)) return v;
-  return [];
-}
-
-// ─────────────────────────────────────────────
-// RENDER — top-level
-// ─────────────────────────────────────────────
-function renderAll() {
-  renderHero();
-  renderPhotos();
-  renderTimeline();
-  renderPayments();
-  renderContact();
-}
-
-// ─────────────────────────────────────────────
-// HERO
-// ─────────────────────────────────────────────
-function renderHero() {
-  const o = clState.overview || {};
-
-  // greeting
-  const clientName = (o.client_name || '').trim();
-  const greet = clientName ? ('สวัสดี ' + escapeHtml(clientName)) : 'สวัสดีค่ะ';
-  document.getElementById('heroGreet').innerHTML = greet;
-
-  // project title
-  document.getElementById('heroTitle').textContent = o.project_name || 'โครงการของคุณ';
-
-  // cover photo
-  const cover = document.getElementById('heroCover');
-  if (o.cover_photo_url) {
-    const updateTxt = o.last_update ? ('อัปเดต ' + relativeTime(o.last_update)) : '';
-    cover.innerHTML = `
-      <img src="${escapeHtml(o.cover_photo_url)}" alt="ภาพหน้างาน" loading="eager"
-           onerror="this.parentElement.innerHTML=coverEmptyHtml()">
-      <div class="cl-hero-cover-overlay"></div>
-      ${updateTxt ? `<div class="cl-hero-cover-caption">${escapeHtml(updateTxt)}</div>` : ''}
-    `;
-  } else {
-    cover.innerHTML = coverEmptyHtml();
-  }
-
-  // current phase
-  document.getElementById('heroPhase').textContent = o.current_phase || 'รอ PM อัปเดต';
-
-  // expected completion
-  document.getElementById('heroDue').textContent = o.expected_completion
-    ? formatThaiMonthYear(o.expected_completion)
-    : 'รอ PM อัปเดต';
-
-  // teams today
-  const teamsCount = Number(o.teams_today) || 0;
-  const teamsNames = Array.isArray(o.teams_today_names) ? o.teams_today_names : [];
-  const teamsRow = document.getElementById('heroTeamsRow');
-  const teamsEl = document.getElementById('heroTeams');
-  const teamsSubEl = document.getElementById('heroTeamsSub');
-
-  const chevEl = document.getElementById('heroTeamsChev');
-  if (teamsCount > 0) {
-    teamsEl.textContent = 'มีทีม ' + teamsCount + ' ทีมเข้าทำงาน';
-    if (teamsNames.length) {
-      teamsSubEl.textContent = teamsNames.join(' · ');
-      teamsSubEl.style.display = 'block';
-    } else {
-      teamsSubEl.style.display = 'none';
-    }
-    // มีทีมเข้า → คลิกได้เพื่อ scroll ไปดูรูปงาน
-    teamsRow.classList.add('cl-hero-row-clickable');
-    chevEl.style.display = 'block';
-    teamsRow.onclick = scrollToPhotos;
-  } else {
-    teamsEl.textContent = 'วันนี้ยังไม่มีทีมเข้าทำงาน';
-    teamsSubEl.style.display = 'none';
-    teamsRow.classList.remove('cl-hero-row-clickable');
-    chevEl.style.display = 'none';
-    teamsRow.onclick = null;
-  }
-}
-
-function scrollToPhotos() {
-  const sec = document.getElementById('secPhotos');
-  if (!sec) return;
-  sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function coverEmptyHtml() {
-  return `
-    <div class="cl-hero-cover-empty">
-      <div class="cl-hero-cover-empty-ico">🏗️</div>
-      <div class="cl-hero-cover-empty-txt">รอ PM อัปเดตภาพหน้างาน</div>
-    </div>
-  `;
-}
-
-// ─────────────────────────────────────────────
-// PHOTO STRIP
-// ─────────────────────────────────────────────
-function renderPhotos() {
-  const container = document.getElementById('photosContainer');
-  const photos = clState.photos || [];
-
-  if (!photos.length) {
-    container.innerHTML = `
-      <div class="cl-photos-empty">
-        <div class="cl-photos-empty-ico">📷</div>
-        <div class="cl-photos-empty-txt">PM กำลังเลือกรูปสวยๆ มาให้คุณ<br>ลองกลับมาดูใหม่พรุ่งนี้</div>
-      </div>
-    `;
-    return;
-  }
-
-  const html = `<div class="cl-photos-scroll">${
-    photos.map((p, i) => {
-      const url = p.drive_url || p.url || '';
-      const cap = p.caption || '';
-      const rel = relativeTime(p.uploaded_at);
-      return `
-        <div class="cl-photo-card" onclick="openLightbox(${i})">
-          <div class="cl-photo-img-wrap">
-            <img src="${escapeHtml(url)}" alt="${escapeHtml(cap)}" loading="lazy"
-                 onerror="this.style.opacity=0.3;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22><rect fill=%22%23ECEAE3%22 width=%22100%22 height=%22100%22/></svg>'">
-          </div>
-          ${cap ? `<div class="cl-photo-caption">${escapeHtml(cap)}</div>` : ''}
-          ${rel ? `<div class="cl-photo-date">${escapeHtml(rel)}</div>` : ''}
-        </div>
-      `;
-    }).join('')
-  }</div>`;
-
-  container.innerHTML = html;
-}
-
-// ─────────────────────────────────────────────
-// TIMELINE
-// ─────────────────────────────────────────────
-function renderTimeline() {
-  const sec = document.getElementById('secTimeline');
-  const wrap = document.getElementById('timelineWrap');
-  const items = clState.milestones || [];
-
-  if (!items.length) {
-    // ตามสเปก — ซ่อนทั้ง section ถ้าไม่มี milestone
-    sec.style.display = 'none';
-    return;
-  }
-  sec.style.display = '';
-
-  wrap.innerHTML = items.map(m => {
-    const status = String(m.status || 'upcoming').toLowerCase();
-    let cls = 'cl-tl-upcoming';
-    let dotContent = '○';
-    let metaHtml = '';
-
-    if (status === 'completed' || status === 'done') {
-      cls = 'cl-tl-done';
-      dotContent = '✓';
-      if (m.completed_at) {
-        metaHtml = `<div class="cl-tl-meta cl-tl-meta-done">เสร็จเมื่อ ${escapeHtml(formatThaiFull(m.completed_at))}</div>`;
-      } else {
-        metaHtml = `<div class="cl-tl-meta cl-tl-meta-done">เสร็จแล้ว</div>`;
+    let data;
+    try {
+      data = unwrap(await API.callRead('client_get_home', CP.isStaff ? { project_id: staffPid() } : {}));
+    } catch (err) {
+      const msg = String(err && err.message || err);
+      if (!CP.isStaff && /ยกเลิก|หมดอายุ|ไม่มีสิทธิ์|Access denied/.test(msg)) {
+        localStorage.removeItem(CONFIG.SESSION_KEY);
+        location.replace('client-login.html'); return;
       }
-    } else if (status === 'in_progress' || status === 'current' || status === 'now') {
-      cls = 'cl-tl-now';
-      dotContent = '●';
-      metaHtml = `<div class="cl-tl-meta-now">กำลังดำเนินงาน</div>`;
-      if (m.target_date) {
-        metaHtml += `<div class="cl-tl-meta" style="margin-top:6px;">กำหนดเสร็จ ~ ${escapeHtml(formatThaiMonthYear(m.target_date))}</div>`;
-      }
-    } else {
-      // upcoming
-      cls = 'cl-tl-upcoming';
-      dotContent = '○';
-      if (m.target_date) {
-        metaHtml = `<div class="cl-tl-meta">คาด ${escapeHtml(formatThaiMonthYear(m.target_date))}</div>`;
-      }
+      showMessage('wifi-off', 'โหลดข้อมูลไม่สำเร็จ', esc(msg) + '<br>ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง',
+        '<button class="btn btn-primary" id="retryBtn"><i data-lucide="refresh-cw"></i> ลองอีกครั้ง</button>');
+      const r = $('#retryBtn'); if (r) r.onclick = () => load();
+      return;
+    }
+    CP.data = data;
+    CP.canManage = !!(data.staff && data.staff.can_manage);
+    const y = window.scrollY;
+    render();
+    if (keepScroll) window.scrollTo(0, y);
+  }
+
+  function showMessage(icon, title, body, actions) {
+    $('#app').innerHTML =
+      '<section class="cp-hero no-photo"><div class="cp-wrap cp-hero-in" style="min-height:300px"></div></section>' +
+      '<section class="cp-section"><div class="cp-wrap"><div class="cp-empty"><i data-lucide="' + icon + '"></i><h3>' + title + '</h3><p>' + body + '</p>' + (actions || '') + '</div></div></section>';
+    icons();
+  }
+
+  // รวมรูปทุกห้อง เรียงใหม่ → เก่า
+  function allPhotos() {
+    const out = [];
+    for (const r of CP.data.rooms) for (const p of r.photos) out.push(Object.assign({ room: r.name }, p));
+    out.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    return out;
+  }
+
+  // ── วาดทั้งหน้า ──────────────────────────────────────
+  function render() {
+    const d = CP.data;
+    const P = d.project || {};
+    document.title = (P.name || 'บ้านของคุณ') + ' · DESIGNTERIOR';
+    renderPreviewBar();
+
+    const rooms = d.rooms || [];
+    const counted = rooms.filter((r) => r.status !== 'photos_only');
+    const n = { done: 0, in_progress: 0, not_started: 0 };
+    counted.forEach((r) => { n[r.status] = (n[r.status] || 0) + 1; });
+    const photos = allPhotos();
+    // ภาพปก = รูปที่ทีมงานตั้งไว้ · ไม่ได้ตั้ง = ภาพล่าสุด
+    const cover = photos.find((p) => p.cover) || photos[0];
+
+    let html = '';
+    // HERO
+    html += '<section class="cp-hero' + (cover ? '' : ' no-photo') + '">' +
+      (cover ? '<div class="cp-hero-bg" id="heroBg"></div>' : '') +
+      '<div class="cp-wrap cp-hero-in">' +
+        '<span class="cp-eyebrow"><span class="cp-live"></span>' + (P.closed ? 'ส่งมอบงานเรียบร้อยแล้ว' : 'ติดตามความคืบหน้าแบบเรียลไทม์') + '</span>' +
+        (P.greeting_name ? '<div class="cp-greet">ยินดีต้อนรับ ' + esc(P.greeting_name) + '</div>' : '') +
+        '<h1 class="cp-title">' + esc(P.name || 'บ้านของคุณ') + '</h1>' +
+        '<p class="cp-lead">ติดตามความคืบหน้างานบิ้วอินของบ้านคุณ แยกตามห้อง พร้อมภาพหน้างานที่ทีมงานคัดมาให้</p>' +
+        '<div class="cp-stats">' +
+          '<div class="cp-stat" style="--dot:#34d399"><b>' + n.done + '</b><span>เสร็จแล้ว</span></div>' +
+          '<div class="cp-stat" style="--dot:#60a5fa"><b>' + n.in_progress + '</b><span>กำลังทำ</span></div>' +
+          '<div class="cp-stat" style="--dot:#94a3b8"><b>' + n.not_started + '</b><span>รอเริ่มงาน</span></div>' +
+        '</div>' +
+        '<div class="cp-hero-meta">' +
+          (P.updated_at ? '<span><i data-lucide="refresh-cw"></i>อัปเดตล่าสุด ' + relDate(P.updated_at) + '</span>' : '') +
+          '<span><i data-lucide="layers"></i>' + counted.length + ' พื้นที่</span>' +
+          (photos.length ? '<span><i data-lucide="camera"></i>' + photos.length + ' ภาพจากหน้างาน</span>' : '') +
+        '</div>' +
+      '</div></section>';
+
+    // ภาพล่าสุด
+    if (photos.length) {
+      html += '<section class="cp-section"><div class="cp-wrap">' +
+        '<div class="cp-sec-head"><div><div class="cp-kicker">Latest from site</div><h2 class="cp-h2">ภาพล่าสุดจากหน้างาน</h2></div>' +
+        (photos.length > 3 ? '<div class="cp-strip-nav"><button class="cp-round" data-strip="-1" aria-label="เลื่อนซ้าย"><i data-lucide="chevron-left"></i></button><button class="cp-round" data-strip="1" aria-label="เลื่อนขวา"><i data-lucide="chevron-right"></i></button></div>' : '') +
+        '</div><div class="cp-strip" id="strip">' +
+        photos.slice(0, 14).map((p, i) =>
+          '<div class="cp-shot reveal" data-lb-all="' + i + '" role="button" tabindex="0" aria-label="ดูภาพ ' + esc(p.room) + '">' +
+          '<img loading="lazy" src="' + esc(p.url) + '" alt="' + esc(p.caption || p.room) + '">' +
+          '<div class="cp-shot-cap"><b>' + esc(p.caption || p.room) + '</b><span>' + (p.caption ? esc(p.room) + ' · ' : '') + esc(thDate(p.date)) + '</span></div></div>'
+        ).join('') + '</div></div></section>';
     }
 
-    return `
-      <div class="cl-tl-item ${cls}">
-        <div class="cl-tl-dot">${dotContent}</div>
-        <div class="cl-tl-body">
-          <div class="cl-tl-name">${escapeHtml(m.name || '—')}</div>
-          ${metaHtml}
-        </div>
-      </div>
-    `;
-  }).join('');
-}
+    // ห้อง
+    html += '<section class="cp-section" id="roomsSec"><div class="cp-wrap">' +
+      '<div class="cp-sec-head"><div><div class="cp-kicker">Room by room</div><h2 class="cp-h2">ความคืบหน้ารายห้อง</h2>' +
+      '<p class="cp-sub">แตะที่ห้องเพื่อดูภาพและรายละเอียด</p></div>' +
+      '<div class="cp-chips" role="tablist" id="chips"></div></div>' +
+      '<div class="cp-grid" id="roomGrid"></div></div></section>';
 
-// ─────────────────────────────────────────────
-// PAYMENTS
-// ─────────────────────────────────────────────
-function renderPayments() {
-  const wrap = document.getElementById('paymentsList');
-  const items = clState.payments || [];
+    $('#app').innerHTML = html;
 
-  if (!items.length) {
-    wrap.innerHTML = `
-      <div class="cl-photos-empty">
-        <div class="cl-photos-empty-ico">📋</div>
-        <div class="cl-photos-empty-txt">ยังไม่มีกำหนดงวดงาน<br>รอ PM อัปเดต</div>
-      </div>
-    `;
-    return;
-  }
-
-  // หา "งวดถัดไป" — pending/unpaid ที่ใกล้สุด (index แรกที่ยังไม่จ่าย)
-  let nextIdx = -1;
-  for (let i = 0; i < items.length; i++) {
-    const st = String(items[i].status || '').toLowerCase();
-    if (st !== 'paid' && st !== 'completed' && nextIdx === -1) {
-      nextIdx = i;
-      break;
+    if (cover) {
+      const bg = $('#heroBg');
+      const im = new Image();
+      im.onload = () => { bg.style.backgroundImage = 'url("' + cover.url.replace(/"/g, '%22') + '")'; requestAnimationFrame(() => bg.classList.add('ready')); };
+      im.src = cover.url;
     }
-  }
-
-  wrap.innerHTML = items.map((p, idx) => {
-    const status = String(p.status || '').toLowerCase();
-    let cls = 'cl-pay-upcoming';
-    let badgeText = 'รอเก็บ';
-    let statusIco = '○';
-    let metaHtml = '';
-
-    const installmentLabel = p.installment_no
-      ? ('งวด ' + escapeHtml(p.installment_no))
-      : 'งวด';
-    const nameTxt = p.name ? (installmentLabel + ' · ' + p.name) : installmentLabel;
-
-    if (status === 'paid' || status === 'completed') {
-      cls = 'cl-pay-paid';
-      badgeText = 'จ่ายแล้ว';
-      statusIco = '✓';
-      if (p.paid_date) {
-        metaHtml = `<div class="cl-pay-meta">จ่ายเมื่อ ${escapeHtml(formatThaiFull(p.paid_date))}</div>`;
-      }
-    } else if (idx === nextIdx) {
-      cls = 'cl-pay-next';
-      badgeText = 'งวดถัดไป';
-      statusIco = '◐';
-      const due = p.due_date ? formatThaiDayMonth(p.due_date) : '';
-      if (due) {
-        metaHtml = `<div class="cl-pay-meta">คาดเก็บ ~ ${escapeHtml(due)}</div>`;
-      }
-      if (p.condition) {
-        metaHtml += `<div class="cl-pay-cond">เงื่อนไข: ${escapeHtml(p.condition)}</div>`;
-      }
-    } else {
-      cls = 'cl-pay-upcoming';
-      badgeText = 'ยังไม่ถึง';
-      statusIco = '○';
-      const due = p.due_date ? formatThaiMonthYear(p.due_date) : '';
-      if (due) {
-        metaHtml = `<div class="cl-pay-meta">คาด ${escapeHtml(due)}</div>`;
-      }
-    }
-
-    // หลักฐานการชำระ (โปร่งใส) — เจ้าบ้านกดดูสลิป/ใบเสร็จได้ถ้า PM แนบไว้
-    let evHtml = '';
-    const ev = Array.isArray(p.evidence) ? p.evidence : [];
-    if (ev.length) {
-      evHtml = '<div class="cl-pay-evidence">' + ev.map(function(e) {
-        const ic = e.file_type === 'pdf' ? '📄' : '🧾';
-        return '<a class="cl-pay-ev-link" href="' + escapeHtml(e.url) +
-          '" target="_blank" rel="noopener">' + ic + ' ' + escapeHtml(e.name || 'ดูหลักฐาน') + '</a>';
-      }).join('') + '</div>';
-    }
-
-    return `
-      <div class="cl-pay ${cls}">
-        <div class="cl-pay-head">
-          <div class="cl-pay-title">
-            <div class="cl-pay-status-ico">${statusIco}</div>
-            <div class="cl-pay-name">${escapeHtml(nameTxt)}</div>
-          </div>
-          <div class="cl-pay-badge">${badgeText}</div>
-        </div>
-        <div class="cl-pay-amount">${formatBaht(p.amount)}</div>
-        ${metaHtml}
-        ${evHtml}
-      </div>
-    `;
-  }).join('');
-}
-
-// ─────────────────────────────────────────────
-// CONTACT
-// ─────────────────────────────────────────────
-function renderContact() {
-  const o = clState.overview || {};
-  const cached = loadPmCache() || {};
-  // ลำดับ fallback: overview > cache > '—'
-  const pmName   = o.pm_name    || cached.pm_name    || '—';
-  const pmPhone  = o.pm_phone   || cached.pm_phone   || '';
-  const pmLineId = o.pm_line_id || cached.pm_line_id || '';
-
-  document.getElementById('pmName').textContent = pmName;
-  document.getElementById('pmAvatar').textContent = firstChar(pmName);
-
-  const cleanPhone = pmPhone.replace(/[^0-9+]/g, '');
-  const callBtn = document.getElementById('pmCall');
-  if (cleanPhone) {
-    callBtn.href = 'tel:' + cleanPhone;
-    callBtn.style.opacity = '';
-    callBtn.style.pointerEvents = '';
-  } else {
-    callBtn.href = '#';
-    callBtn.style.opacity = '0.4';
-    callBtn.style.pointerEvents = 'none';
-  }
-
-  const lineBtn = document.getElementById('pmLine');
-  if (pmLineId) {
-    lineBtn.href = 'https://line.me/ti/p/' + encodeURIComponent(pmLineId);
-  } else if (cleanPhone) {
-    // ถ้าไม่มี Line ID แต่มีเบอร์ → ใช้ tel เป็น fallback
-    lineBtn.href = 'tel:' + cleanPhone;
-  } else {
-    lineBtn.href = '#';
-    lineBtn.style.opacity = '0.4';
-    lineBtn.style.pointerEvents = 'none';
-  }
-}
-
-// ─────────────────────────────────────────────
-// LIGHTBOX — full-screen + navigation (swipe / arrows / keyboard)
-// ─────────────────────────────────────────────
-let lbIdx = -1;  // index ของรูปที่กำลังแสดง (-1 = ปิด)
-
-function openLightbox(idx) {
-  const photos = clState.photos || [];
-  if (!photos.length || !photos[idx]) return;
-  lbIdx = idx;
-  updateLightbox();
-  document.getElementById('lightbox').classList.add('on');
-  document.body.style.overflow = 'hidden';
-}
-
-function updateLightbox() {
-  const photos = clState.photos || [];
-  const p = photos[lbIdx];
-  if (!p) return;
-  const url = p.drive_url || p.url || '';
-  document.getElementById('lbImg').src = url;
-  document.getElementById('lbCap').textContent =
-    [p.caption, relativeTime(p.uploaded_at)].filter(Boolean).join(' · ');
-
-  const counter = document.getElementById('lbCounter');
-  const prevBtn = document.getElementById('lbPrev');
-  const nextBtn = document.getElementById('lbNext');
-  if (photos.length > 1) {
-    counter.textContent = (lbIdx + 1) + ' / ' + photos.length;
-    counter.style.display = 'block';
-    prevBtn.style.display = 'flex';
-    nextBtn.style.display = 'flex';
-  } else {
-    counter.style.display = 'none';
-    prevBtn.style.display = 'none';
-    nextBtn.style.display = 'none';
-  }
-
-  // ปุ่มแชร์ — โชว์เฉพาะอุปกรณ์ที่รองรับ Web Share API
-  // (มือถือ Chrome/Safari/Edge เป็นหลัก — desktop ส่วนใหญ่ยังไม่รองรับ)
-  const shareBtn = document.getElementById('lbShare');
-  shareBtn.style.display = (navigator.share && url) ? 'flex' : 'none';
-}
-
-async function lbShare(ev) {
-  if (ev) ev.stopPropagation();
-  const photos = clState.photos || [];
-  const p = photos[lbIdx];
-  if (!p || !navigator.share) return;
-  const url = p.drive_url || p.url || '';
-  if (!url) return;
-  const projectName = (clState.overview && clState.overview.project_name) || 'โครงการ';
-  try {
-    await navigator.share({
-      title: 'รูปงาน · ' + projectName,
-      text:  p.caption || ('รูปอัปเดตจาก ' + projectName),
-      url:   url
+    document.querySelectorAll('[data-strip]').forEach((b) => b.addEventListener('click', () => {
+      const st = $('#strip'); st.scrollBy({ left: Number(b.dataset.strip) * st.clientWidth * 0.85, behavior: 'smooth' });
+    }));
+    document.querySelectorAll('[data-lb-all]').forEach((el) => {
+      const open = () => openLightbox(photos, Number(el.dataset.lbAll));
+      el.addEventListener('click', open);
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     });
-  } catch (err) {
-    // ผู้ใช้กดยกเลิก share = AbortError → เงียบไว้
-    if (err && err.name !== 'AbortError') console.warn('share failed:', err);
+    renderRooms();
+    icons();
+    observeReveal();
   }
-}
 
-// step = +1 (ถัดไป) หรือ -1 (ก่อนหน้า) — wrap-around
-function lbNav(step, ev) {
-  if (ev) ev.stopPropagation();
-  const photos = clState.photos || [];
-  if (photos.length < 2) return;
-  lbIdx = (lbIdx + step + photos.length) % photos.length;
-  updateLightbox();
-}
+  function renderChips() {
+    const rooms = CP.data.rooms;
+    const cnt = (st) => rooms.filter((r) => st === 'all' || r.status === st).length;
+    const opts = [['all', 'ทั้งหมด'], ['in_progress', 'กำลังดำเนินการ'], ['done', 'เสร็จแล้ว'], ['not_started', 'รอเริ่ม']];
+    $('#chips').innerHTML = opts.filter(([k]) => k === 'all' || cnt(k) > 0).map(([k, l]) =>
+      '<button class="cp-chip' + (CP.filter === k ? ' on' : '') + '" role="tab" aria-selected="' + (CP.filter === k) + '" data-f="' + k + '">' + l + ' <b>' + cnt(k) + '</b></button>').join('');
+    document.querySelectorAll('#chips [data-f]').forEach((b) => b.onclick = () => { CP.filter = b.dataset.f; renderRooms(); observeReveal(); });
+  }
 
-function closeLightbox(ev) {
-  // ปิดได้เมื่อกดพื้นที่ดำหรือปุ่ม × แต่ไม่ใช่ตอนกดที่รูป/นาวิเกต/แชร์
-  if (ev && ev.target && (
-    ev.target.tagName === 'IMG' ||
-    ev.target.closest('.cl-lb-nav') ||
-    ev.target.closest('.cl-lb-share')
-  )) return;
-  document.getElementById('lightbox').classList.remove('on');
-  document.body.style.overflow = '';
-  lbIdx = -1;
-}
+  function ringSvg(pct, status) {
+    const C = 2 * Math.PI * 28;
+    const p = pct == null ? 0 : pct;
+    return '<div class="cp-ring c-' + status + '"><svg viewBox="0 0 68 68" aria-hidden="true">' +
+      '<circle class="trk" cx="34" cy="34" r="28"/>' +
+      '<circle class="val" cx="34" cy="34" r="28" stroke-dasharray="' + C.toFixed(2) + '" stroke-dashoffset="' + C.toFixed(2) + '" data-off="' + (C * (1 - p / 100)).toFixed(2) + '"/>' +
+      '</svg><b>' + (pct == null ? '—' : p + '<small>%</small>') + '</b></div>';
+  }
 
-// Touch swipe — เลื่อนซ้าย/ขวาเพื่อเปลี่ยนรูป
-(function setupLightboxSwipe() {
-  const lb = document.getElementById('lightbox');
-  if (!lb) return;
-  let touchStartX = 0, touchStartY = 0, touchActive = false;
-  lb.addEventListener('touchstart', (e) => {
-    if (!e.touches[0]) return;
-    touchStartX = e.touches[0].clientX;
-    touchStartY = e.touches[0].clientY;
-    touchActive = true;
-  }, { passive: true });
-  lb.addEventListener('touchend', (e) => {
-    if (!touchActive) return;
-    touchActive = false;
-    const t = e.changedTouches[0];
-    if (!t) return;
-    const dx = t.clientX - touchStartX;
-    const dy = t.clientY - touchStartY;
-    // ต้องเลื่อนแนวนอนพอควร และไม่เลื่อนแนวตั้งมากเกินไป
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      lbNav(dx < 0 ? 1 : -1);
+  function renderRooms() {
+    if (!$('#roomGrid')) return;
+    renderChips();
+    const rooms = CP.data.rooms.map((r, i) => Object.assign({ _i: i }, r)).filter((r) => CP.filter === 'all' || r.status === CP.filter);
+    if (!CP.data.rooms.length) {
+      $('#roomGrid').outerHTML = '<div id="roomGrid" class="cp-empty"><i data-lucide="ruler"></i><h3>กำลังเตรียมข้อมูลห้องของบ้านคุณ</h3><p>ทีมงานกำลังวางแผนงาน — ความคืบหน้าแต่ละห้องจะแสดงที่นี่เร็วๆ นี้</p></div>';
+      icons(); return;
     }
-  }, { passive: true });
-})();
-
-// ─────────────────────────────────────────────
-// Section reveal — Intersection Observer
-// ─────────────────────────────────────────────
-function initSectionReveal() {
-  const secs = document.querySelectorAll('.cl-sec');
-  if (!('IntersectionObserver' in window)) {
-    // fallback — โชว์ทั้งหมดเลย
-    secs.forEach(s => s.classList.add('cl-in'));
-    return;
-  }
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.classList.add('cl-in');
-        io.unobserve(e.target);
-      }
+    $('#roomGrid').className = 'cp-grid';
+    $('#roomGrid').innerHTML = rooms.map((r, k) => {
+      const cover = r.photos.find((p) => p.cover) || r.photos[0];
+      const media = cover
+        ? '<img loading="lazy" src="' + esc(cover.url) + '" alt="' + esc(r.name) + '">'
+        : '<div class="cp-ph"><div class="cp-ph-in"><i data-lucide="' + roomIcon(r.name) + '"></i><small>' + (r.status === 'not_started' ? 'รอเริ่มงาน' : 'ภาพหน้างานจะตามมาเร็วๆ นี้') + '</small></div></div>';
+      const meta = [];
+      if (r.pieces) meta.push('<span><i data-lucide="layers"></i>' + r.pieces + ' ชิ้นงาน</span>');
+      if (r.last_update) meta.push('<span><i data-lucide="calendar"></i>อัปเดต ' + esc(relDate(r.last_update)) + '</span>');
+      return '<article class="cp-room reveal" style="transition-delay:' + Math.min(k, 8) * 45 + 'ms" data-room="' + r._i + '" tabindex="0" role="button" aria-label="' + esc(r.name) + ' ' + (r.pct == null ? '' : r.pct + ' เปอร์เซ็นต์') + '">' +
+        '<div class="cp-room-media">' + media +
+          (r.photos.length ? '<span class="cp-badge"><i data-lucide="images"></i>' + r.photos.length + ' ภาพ</span>' : '') +
+          (CP.edit ? '<button class="cp-add-btn" data-add="' + r._i + '"><i data-lucide="image-plus"></i>เพิ่มรูป</button>' : '') +
+        '</div>' +
+        '<div class="cp-room-body"><div class="cp-room-info">' +
+          '<div class="cp-room-name">' + esc(r.name) + '</div>' +
+          '<div class="cp-status st-' + r.status + '">' + STATUS[r.status] + '</div>' +
+          (meta.length ? '<div class="cp-room-meta">' + meta.join('') + '</div>' : '') +
+        '</div>' + (r.pct == null ? '' : ringSvg(r.pct, r.status)) + '</div>' +
+      '</article>';
+    }).join('');
+    document.querySelectorAll('#roomGrid [data-room]').forEach((el) => {
+      const r = CP.data.rooms[Number(el.dataset.room)];
+      el.addEventListener('click', (e) => { if (e.target.closest('[data-add]')) return; openRoom(r.name); });
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRoom(r.name); } });
     });
-  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('#roomGrid [data-add]').forEach((b) => b.addEventListener('click', (e) => {
+      e.stopPropagation(); openPicker(CP.data.rooms[Number(b.dataset.add)].name);
+    }));
+    icons();
+  }
 
-  secs.forEach(s => io.observe(s));
-
-  // ตัวแรก (Hero) ให้ขึ้นทันทีโดยไม่รอ scroll
-  const hero = document.getElementById('secHero');
-  if (hero) hero.classList.add('cl-in');
-}
-
-// ─────────────────────────────────────────────
-// Confirm dialog — แทน browser confirm()
-// ─────────────────────────────────────────────
-function clConfirm(opts) {
-  return new Promise((resolve) => {
-    const bg = document.getElementById('clConfirm');
-    document.getElementById('cfIco').textContent   = opts.icon  || '❓';
-    document.getElementById('cfTitle').textContent = opts.title || 'ยืนยัน';
-    document.getElementById('cfDesc').textContent  = opts.desc  || '';
-
-    const okBtn     = document.getElementById('cfBtnOk');
-    const cancelBtn = document.getElementById('cfBtnCancel');
-    okBtn.textContent     = opts.confirmText || 'ยืนยัน';
-    cancelBtn.textContent = opts.cancelText  || 'ยกเลิก';
-    okBtn.className = 'cl-cf-btn ' + (opts.confirmClass || 'cl-cf-btn-primary');
-
-    const cleanup = (result) => {
-      bg.classList.remove('on');
-      okBtn.onclick = null;
-      cancelBtn.onclick = null;
-      bg.onclick = null;
-      resolve(result);
+  // ปรากฏตัวทีละชิ้นเมื่อเลื่อนมาถึง + หมุนวงแหวน %
+  let io = null;
+  function observeReveal() {
+    const els = document.querySelectorAll('.reveal:not(.in)');
+    const show = (el) => {
+      el.classList.add('in');
+      el.querySelectorAll('.cp-ring .val').forEach((c) => { c.style.strokeDashoffset = c.dataset.off; });
     };
-    okBtn.onclick     = () => cleanup(true);
-    cancelBtn.onclick = () => cleanup(false);
-    bg.onclick = (e) => { if (e.target === bg) cleanup(false); };
-
-    bg.classList.add('on');
-  });
-}
-
-// ─────────────────────────────────────────────
-// Logout
-// ─────────────────────────────────────────────
-async function doLogout() {
-  const ok = await clConfirm({
-    icon: '👋',
-    title: 'ออกจากระบบ',
-    desc: 'แน่ใจหรือไม่ว่าต้องการออกจากระบบ?',
-    confirmText: 'ออกจากระบบ',
-    cancelText: 'ยกเลิก',
-    confirmClass: 'cl-cf-btn-primary'
-  });
-  if (ok) Auth.logout();
-}
-
-// ─────────────────────────────────────────────
-// Keyboard nav ใน lightbox: ESC ปิด, ← → เลื่อนรูป
-// ─────────────────────────────────────────────
-document.addEventListener('keydown', (e) => {
-  if (lbIdx < 0) return;  // lightbox ปิดอยู่
-  if (e.key === 'Escape') closeLightbox();
-  else if (e.key === 'ArrowLeft')  lbNav(-1);
-  else if (e.key === 'ArrowRight') lbNav(1);
-});
-
-// ─────────────────────────────────────────────
-// Auto-refresh เมื่อกลับมาที่ tab หลังหายไปนาน (>2 นาที)
-// ─────────────────────────────────────────────
-let lastLoadAt = Date.now();
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) return;
-  if (!clState.overview) return;  // ยังโหลด initial ไม่เสร็จ
-  if (Date.now() - lastLoadAt > 2 * 60 * 1000) {
-    refreshData().finally(() => { lastLoadAt = Date.now(); });
-  } else {
-    // อัปเดตเฉพาะเวลา relative (ไม่ต้อง fetch)
-    renderHero(); renderPhotos();
+    if (!('IntersectionObserver' in window)) { els.forEach(show); return; }
+    if (!io) io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { show(en.target); io.unobserve(en.target); } }), { rootMargin: '0px 0px -40px 0px', threshold: 0.08 });
+    els.forEach((el) => io.observe(el));
   }
-});
 
-// ─────────────────────────────────────────────
-// Start
-// ─────────────────────────────────────────────
-// ถ้ามี cache สด → render ทันที (ข้าม skeleton) แล้ว fetch ใหม่ background
-// ถ้าไม่มี → ปกติ (skeleton → fetch → render)
-(function start() {
-  const cached = loadDataCache();
-  if (cached && cached.overview) {
-    clState.overview   = cached.overview;
-    clState.photos     = cached.photos     || [];
-    clState.milestones = cached.milestones || [];
-    clState.payments   = cached.payments   || [];
+  // ── แผ่นรายละเอียดห้อง ───────────────────────────────
+  function openSheet(id) {
+    const el = document.getElementById(id);
+    el.classList.add('open'); el.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('lock');
+  }
+  function closeSheet(id) {
+    const el = document.getElementById(id);
+    el.classList.remove('open'); el.setAttribute('aria-hidden', 'true');
+    if (!document.querySelector('.cp-sheet.open') && !$('#lb').classList.contains('open')) document.body.classList.remove('lock');
+    if (id === 'roomSheet') CP.room = null;
+  }
+  document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => closeSheet(b.dataset.close === 'room' ? 'roomSheet' : 'pickSheet')));
 
-    try { renderAll(); } catch (e) {
-      // เผื่อ shape เปลี่ยนระหว่าง version — ทิ้ง cache แล้ว fall through ไป loadAll ปกติ
-      console.warn('cache render failed, falling back to full load:', e);
-      try { localStorage.removeItem(CACHE_KEY); } catch (_e) {}
-      loadAll().then(afterInitialLoad);
+  function openRoom(name, silent) {
+    const r = CP.data.rooms.find((x) => x.name === name);
+    if (!r) { closeSheet('roomSheet'); return; }
+    CP.room = name;
+    $('#roomSheetTitle').textContent = 'รายละเอียดห้อง';
+    const meta = [];
+    meta.push('<span class="cp-status st-' + r.status + '" style="margin:0">' + STATUS[r.status] + '</span>');
+    if (r.pieces) meta.push('<span><i data-lucide="layers"></i>' + r.pieces + ' ชิ้นงานบิ้วอิน</span>');
+    if (r.last_update) meta.push('<span><i data-lucide="calendar"></i>งานล่าสุดเสร็จ ' + esc(thDate(r.last_update)) + '</span>');
+    if (r.photos.length) meta.push('<span><i data-lucide="images"></i>' + r.photos.length + ' ภาพ</span>');
+
+    let html = '<div class="cp-rd-hero"><div class="cp-rd-top"><div class="cp-rd-icon"><i data-lucide="' + roomIcon(r.name) + '"></i></div>' +
+      '<div><div class="cp-kicker" style="margin:0">ความคืบหน้าของห้อง</div><div class="cp-rd-name">' + esc(r.name) + '</div></div></div>';
+    if (r.pct != null) {
+      html += '<div class="cp-rd-big"><b>' + r.pct + '</b><span>%</span></div>' +
+        '<div class="cp-bar' + (r.status === 'done' ? ' done' : '') + '"><span data-w="' + r.pct + '"></span></div>';
+    }
+    html += '<div class="cp-rd-meta">' + meta.join('') + '</div>';
+    if (CP.edit) {
+      html += '<div class="cp-rd-tools"><button class="btn btn-primary" id="rdAdd"><i data-lucide="image-plus"></i> เพิ่มรูปจากคลังรูปโครงการ</button></div>';
+    }
+    html += '</div>';
+
+    if (r.photos.length) {
+      html += '<div class="cp-gallery">' + r.photos.map((p, i) =>
+        '<figure class="cp-fig" data-lb="' + i + '">' +
+        '<img loading="lazy" src="' + esc(p.url) + '" alt="' + esc(p.caption || r.name) + '">' +
+        ((p.caption || p.date) ? '<figcaption>' + (p.caption ? '<b>' + esc(p.caption) + '</b>' : '') + esc(thDate(p.date)) + '</figcaption>' : '') +
+        (CP.edit && !String(p.id).startsWith('tp:') ? '<div class="cp-fig-tools"><button class="' + (p.cover ? 'on' : '') + '" data-cover="' + esc(p.id) + '" aria-label="' + (p.cover ? 'เลิกใช้เป็นภาพปก' : 'ตั้งเป็นภาพปกหน้าแรก') + '" title="' + (p.cover ? 'ภาพปกอยู่ (กดเพื่อเลิก)' : 'ตั้งเป็นภาพปกหน้าแรก') + '"><i data-lucide="star"></i></button><button data-cap="' + esc(p.id) + '" aria-label="แก้คำบรรยาย" title="แก้คำบรรยาย"><i data-lucide="pencil"></i></button><button class="del" data-del="' + esc(p.id) + '" aria-label="นำออกจากอัลบั้มเจ้าบ้าน" title="นำออก"><i data-lucide="trash-2"></i></button></div>' : '') +
+        '</figure>').join('') + '</div>';
+    } else {
+      html += '<div class="cp-rd-empty cp-empty"><i data-lucide="camera"></i><h3>ทีมงานกำลังคัดภาพของห้องนี้</h3><p>' +
+        (r.status === 'not_started' ? 'ห้องนี้ยังรอเริ่มงาน — เมื่อเริ่มงานแล้วจะมีภาพหน้างานให้ดูที่นี่' : 'ภาพหน้างานของห้องนี้จะขึ้นที่นี่เร็วๆ นี้') + '</p>' +
+        (CP.edit ? '<button class="btn btn-primary" id="rdAdd2"><i data-lucide="image-plus"></i> เพิ่มรูปจากคลัง</button>' : '') + '</div>';
+    }
+    const body = $('#roomSheetBody');
+    body.innerHTML = html;
+    if (!silent) body.scrollTop = 0;
+    openSheet('roomSheet');
+    icons();
+    requestAnimationFrame(() => setTimeout(() => body.querySelectorAll('.cp-bar > span').forEach((b) => { b.style.width = b.dataset.w + '%'; }), 60));
+
+    body.querySelectorAll('[data-lb]').forEach((f) => f.addEventListener('click', (e) => {
+      if (e.target.closest('.cp-fig-tools')) return;
+      openLightbox(r.photos.map((p) => Object.assign({ room: r.name }, p)), Number(f.dataset.lb));
+    }));
+    ['#rdAdd', '#rdAdd2'].forEach((sel) => { const b = $(sel, body); if (b) b.onclick = () => openPicker(r.name); });
+    body.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => removePhoto(b.dataset.del));
+    body.querySelectorAll('[data-cap]').forEach((b) => b.onclick = () => editCaption(b.dataset.cap));
+    body.querySelectorAll('[data-cover]').forEach((b) => b.onclick = () => setCover(b.dataset.cover, !b.classList.contains('on')));
+  }
+
+  async function setCover(id, on) {
+    try { unwrap(await API.callPost('client_photo_update', { id, cover: on, project_id: staffPid() })); }
+    catch (e) { Modal.toast('❌ ' + e.message, 3500); return; }
+    Modal.toast(on ? '⭐ ตั้งเป็นภาพปกหน้าแรกแล้ว' : 'เลิกใช้ภาพปก — กลับไปใช้ภาพล่าสุด');
+    await load(true); if (CP.room) openRoom(CP.room, true);
+  }
+
+  // ── จัดรูป (ทีมงาน) ────────────────────────────────────
+  async function removePhoto(id) {
+    const ok = await Modal.confirm({ icon: '🖼️', iconClass: 'warn', title: 'นำรูปนี้ออกจากหน้าเจ้าบ้าน?', desc: 'รูปยังอยู่ในคลังรูปของโครงการตามเดิม แค่เจ้าบ้านจะไม่เห็นแล้ว', confirmText: 'นำออก' });
+    if (!ok) return;
+    try { unwrap(await API.callPost('client_photo_remove', { id, project_id: staffPid() })); Modal.toast('นำรูปออกแล้ว'); }
+    catch (e) { Modal.toast('❌ ' + e.message, 3500); return; }
+    await load(true); if (CP.room) openRoom(CP.room, true);
+  }
+
+  function editCaption(id) {
+    const r = CP.data.rooms.find((x) => x.name === CP.room);
+    const p = r && r.photos.find((x) => x.id === id);
+    Modal.show(
+      '<div class="modal-head"><div class="modal-title">คำบรรยายภาพ</div><button class="modal-close" onclick="Modal.close()" aria-label="ปิด"><i data-lucide="x"></i></button></div>' +
+      '<p style="font-size:13px;color:var(--color-slate-500);margin-bottom:10px">เจ้าบ้านจะเห็นข้อความนี้ใต้ภาพ — เขียนสั้นๆ เป็นภาษาที่เจ้าบ้านเข้าใจ (เช่น "ติดตั้งโครงตู้เสื้อผ้าเรียบร้อย")</p>' +
+      '<input class="form-input" id="capInput" maxlength="200" placeholder="ไม่ใส่ก็ได้" value="' + esc(p ? p.caption : '') + '">' +
+      '<div class="modal-btns"><button class="modal-btn modal-btn-cancel" onclick="Modal.close()">ยกเลิก</button><button class="modal-btn modal-btn-primary" id="capSave">บันทึก</button></div>');
+    icons();
+    const inp = $('#capInput'); setTimeout(() => inp.focus(), 50);
+    const save = async () => {
+      try { unwrap(await API.callPost('client_photo_update', { id, caption: inp.value, project_id: staffPid() })); }
+      catch (e) { Modal.toast('❌ ' + e.message, 3500); return; }
+      Modal.close(); Modal.toast('บันทึกแล้ว');
+      await load(true); if (CP.room) openRoom(CP.room, true);
+    };
+    $('#capSave').onclick = save;
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
+  }
+
+  const SRC_LABEL = { daily: 'รายงานประจำวัน', task: 'หลักฐานงาน', qc: 'ตรวจคุณภาพ', checkin: 'เช็คอิน' };
+  const pick = { room: '', mode: 'room', sel: new Set(), limit: 90 };
+
+  async function openPicker(room) {
+    pick.room = room; pick.sel = new Set(); pick.limit = 90;
+    $('#pickTitle').textContent = 'เลือกรูปเข้า "' + room + '"';
+    $('#pickBody').innerHTML = '<div class="cp-pick-grid">' + Array.from({ length: 12 }, () => '<div class="cp-skel" style="aspect-ratio:1;border-radius:14px"></div>').join('') + '</div>';
+    openSheet('pickSheet');
+    if (!CP.gallery) {
+      try { CP.gallery = unwrap(await API.callRead('get_gallery', { project_id: staffPid(), limit: 2000 })).items || []; }
+      catch (e) { $('#pickBody').innerHTML = '<div class="cp-empty" style="margin:20px">โหลดคลังรูปไม่สำเร็จ: ' + esc(e.message) + '</div>'; return; }
+    }
+    const roomFF = new Set(((CP.data.staff && CP.data.staff.ff_by_room) || {})[room] || []);
+    pick.mode = CP.gallery.some((g) => roomFF.has(g.ff_code)) ? 'room' : 'all';
+    renderPicker();
+  }
+
+  function renderPicker() {
+    const roomFF = new Set(((CP.data.staff && CP.data.staff.ff_by_room) || {})[pick.room] || []);
+    const have = new Set(((CP.data.staff && CP.data.staff.sources) || []).filter((x) => x.room === pick.room).map((x) => x.source_id));
+    const inRoom = CP.gallery.filter((g) => roomFF.has(g.ff_code));
+    const list = pick.mode === 'room' ? inRoom : CP.gallery;
+    const shown = list.slice(0, pick.limit);
+    let html = '<div class="cp-pick-bar"><div class="cp-chips">' +
+      '<button class="cp-chip' + (pick.mode === 'room' ? ' on' : '') + '" data-pm="room">รูปของห้องนี้ <b>' + inRoom.length + '</b></button>' +
+      '<button class="cp-chip' + (pick.mode === 'all' ? ' on' : '') + '" data-pm="all">ทุกรูปของโครงการ <b>' + CP.gallery.length + '</b></button></div>' +
+      '<span style="font-size:12.5px;color:var(--color-slate-500)">แตะเพื่อเลือก · รูปที่จางคืออยู่ในห้องนี้แล้ว</span></div>';
+    if (!list.length) {
+      html += '<div class="cp-empty" style="margin:20px"><i data-lucide="image-off"></i><h3>ยังไม่มีรูป' + (pick.mode === 'room' ? 'ที่ผูกกับชิ้นงานในห้องนี้' : 'ในคลังรูปของโครงการ') + '</h3><p>' + (pick.mode === 'room' ? 'ลองดู "ทุกรูปของโครงการ"' : 'รูปจากรายงานประจำวัน/หลักฐานงาน/QC จะมาอยู่ที่นี่') + '</p></div>';
+    } else {
+      html += '<div class="cp-pick-grid">' + shown.map((g) => {
+        const isHave = have.has(g.id);
+        return '<button class="cp-pick' + (isHave ? ' have' : '') + (pick.sel.has(g.id) ? ' sel' : '') + '" data-gid="' + esc(g.id) + '"' + (isHave ? ' disabled' : '') + ' title="' + esc(g.title) + '">' +
+          '<img loading="lazy" src="' + esc(g.url) + '" alt="">' +
+          '<span class="ck"><i data-lucide="check"></i></span>' +
+          '<span class="lbl">' + esc(thDate(g.date)) + ' · ' + esc(SRC_LABEL[g.source] || g.source) + (g.ff_code ? ' · ' + esc(g.ff_code) : '') + '</span></button>';
+      }).join('') + '</div>';
+      if (list.length > shown.length) html += '<div style="text-align:center;padding:0 20px 16px"><button class="btn btn-secondary" id="pickMore">แสดงเพิ่ม (' + (list.length - shown.length) + ' รูป)</button></div>';
+    }
+    html += '<div class="cp-pick-foot"><span class="grow" id="pickCount"></span><button class="btn btn-secondary" data-close-pick>ยกเลิก</button><button class="btn btn-primary" id="pickSave" disabled><i data-lucide="check"></i> เพิ่มเข้าห้อง</button></div>';
+    $('#pickBody').innerHTML = html;
+    icons();
+    const upd = () => {
+      $('#pickCount').textContent = pick.sel.size ? 'เลือกแล้ว ' + pick.sel.size + ' รูป' : 'ยังไม่ได้เลือก';
+      $('#pickSave').disabled = !pick.sel.size;
+    };
+    upd();
+    $('#pickBody').querySelectorAll('[data-pm]').forEach((b) => b.onclick = () => { pick.mode = b.dataset.pm; pick.limit = 90; renderPicker(); });
+    $('#pickBody').querySelectorAll('[data-gid]').forEach((b) => b.onclick = () => {
+      const id = b.dataset.gid;
+      if (pick.sel.has(id)) pick.sel.delete(id); else { if (pick.sel.size >= 60) { Modal.toast('เลือกได้ครั้งละไม่เกิน 60 รูป'); return; } pick.sel.add(id); }
+      b.classList.toggle('sel'); upd();
+    });
+    const more = $('#pickMore'); if (more) more.onclick = () => { pick.limit += 90; renderPicker(); };
+    $('[data-close-pick]', $('#pickBody')).onclick = () => closeSheet('pickSheet');
+    $('#pickSave').onclick = async () => {
+      const btn = $('#pickSave'); btn.disabled = true; btn.innerHTML = '<i data-lucide="loader-circle" class="svg-spin"></i> กำลังเพิ่ม…'; icons();
+      try {
+        const r = unwrap(await API.callPost('client_photo_add', { room: pick.room, source_ids: Array.from(pick.sel), project_id: staffPid() }));
+        Modal.toast('เพิ่ม ' + r.added + ' รูปให้เจ้าบ้านแล้ว' + (r.skipped ? ' (ข้าม ' + r.skipped + ' รูปที่ซ้ำ)' : ''), 2800);
+      } catch (e) { Modal.toast('❌ ' + e.message, 3500); btn.disabled = false; btn.textContent = 'เพิ่มเข้าห้อง'; return; }
+      closeSheet('pickSheet');
+      const room = pick.room;
+      await load(true); openRoom(room, true);
+    };
+  }
+
+  // ── แชร์ให้เจ้าบ้าน (ทีมงานหัวหน้า) ──────────────────────
+  function portalLink(raw) {
+    const base = location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '');
+    return base + 'client-login.html#code=' + raw;
+  }
+  // ยืนยันในปุ่มเดิม (กด 2 ครั้ง) แทนกล่อง confirm ของเบราว์เซอร์ — ไม่ซ้อน modal (เลี่ยง race ของ Modal)
+  function armed(btn, label) {
+    if (btn.dataset.armed === '1') return true;
+    const orig = btn.innerHTML;
+    btn.dataset.armed = '1'; btn.classList.add('cp-armed');
+    btn.innerHTML = '<i data-lucide="triangle-alert"></i> ' + label; icons();
+    clearTimeout(btn._t);
+    btn._t = setTimeout(() => { btn.dataset.armed = ''; btn.classList.remove('cp-armed'); btn.innerHTML = orig; icons(); }, 4000);
+    return false;
+  }
+
+  async function openShare() {
+    Modal.show('<div style="text-align:center;padding:30px"><i data-lucide="loader-circle" class="svg-spin" style="width:28px;height:28px"></i></div>', 'modal-lg');
+    icons();
+    let st;
+    try { st = unwrap(await API.callRead('client_access_get', { project_id: staffPid() })); }
+    catch (e) { Modal.close(); setTimeout(() => Modal.toast('❌ ' + e.message, 3500), 220); return; }
+    renderShare(st, null);
+  }
+  function renderShare(st, created) {
+    const P = CP.data.project || {};
+    let html = '<div class="modal-head"><div class="modal-title">แชร์หน้าบ้านให้เจ้าบ้าน</div><button class="modal-close" onclick="Modal.close()" aria-label="ปิด"><i data-lucide="x"></i></button></div>';
+    if (created) {
+      const raw = String(created.code || '').replace(/[^A-Z0-9]/gi, '');
+      const link = portalLink(raw);
+      const msg = 'เรียน ' + (P.greeting_name || 'เจ้าของบ้าน') + '\nทีมงาน Designterior ขอส่งลิงก์ติดตามความคืบหน้างานบิ้วอินของ ' + (P.name || 'บ้านของคุณ') +
+        ' ครับ/ค่ะ\nเปิดลิงก์นี้ได้เลย (ใช้ได้ทั้งมือถือและคอมพิวเตอร์):\n' + link + '\n\nหรือเข้า ' + portalLink('').replace(/#code=$/, '') + ' แล้วกรอกรหัสเข้าบ้าน: ' + created.code;
+      html += '<p style="font-size:13.5px;color:var(--color-slate-600);margin-bottom:14px">ให้เจ้าบ้านสแกน QR ด้วยกล้องมือถือ หรือส่งลิงก์ทาง LINE — เปิดแล้วเข้าบ้านได้ทันที</p>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;align-items:center">' +
+          '<div class="cp-qr" id="qrBox"></div>' +
+          '<div><div style="font-size:12.5px;color:var(--color-slate-500);margin-bottom:6px">รหัสเข้าบ้าน</div><div class="cp-share-code">' + esc(created.code) + '</div>' +
+          '<div class="cp-share-row"><input class="form-input" readonly value="' + esc(link) + '" id="shareLink"><button class="btn btn-secondary" id="cpLink" title="คัดลอกลิงก์"><i data-lucide="link"></i></button></div></div>' +
+        '</div>' +
+        '<div class="cp-warn"><i data-lucide="triangle-alert"></i><span>เพื่อความปลอดภัย <b>รหัสนี้แสดงครั้งเดียว</b> — ส่งให้เจ้าบ้านตอนนี้เลย ถ้าทำหายให้กด "สร้างรหัสใหม่" (ลิงก์เดิมจะใช้ไม่ได้)</span></div>' +
+        '<div class="cp-modal-actions"><button class="btn btn-primary" id="cpMsg"><i data-lucide="copy"></i> คัดลอกข้อความส่ง LINE</button>' +
+        (navigator.share ? '<button class="btn btn-secondary" id="cpNative"><i data-lucide="send"></i> ส่งต่อ…</button>' : '') + '</div>';
+      Modal.show(html, 'modal-lg'); icons();
+      try {
+        const qr = qrcode(0, 'M'); qr.addData(link); qr.make();
+        $('#qrBox').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+      } catch (e) { $('#qrBox').textContent = 'สร้าง QR ไม่สำเร็จ'; }
+      $('#cpLink').onclick = () => copyText(link).then((ok) => Modal.toast(ok ? 'คัดลอกลิงก์แล้ว' : 'คัดลอกไม่สำเร็จ'));
+      $('#cpMsg').onclick = () => copyText(msg).then((ok) => Modal.toast(ok ? 'คัดลอกข้อความแล้ว — วางใน LINE ได้เลย' : 'คัดลอกไม่สำเร็จ', 2600));
+      const nb = $('#cpNative'); if (nb) nb.onclick = () => navigator.share({ title: P.name || 'บ้านของคุณ', text: msg }).catch(() => {});
       return;
     }
-
-    document.getElementById('clLoading').style.display = 'none';
-    document.getElementById('clMain').style.display = 'block';
-    initSectionReveal();
-
-    // revalidate background — ถ้า fail เงียบ ผู้ใช้เห็นของเก่าต่อ
-    loadAll({ silent: true })
-      .catch(() => {})
-      .finally(() => { lastLoadAt = Date.now(); });
-    startRelativeTimeTicker();
-  } else {
-    loadAll().then(afterInitialLoad);
+    if (st.exists && st.active) {
+      html += '<div style="display:flex;gap:12px;align-items:center"><div class="modal-icon success" style="margin:0;flex-shrink:0"><i data-lucide="circle-check"></i></div>' +
+        '<div><b>เจ้าบ้านเข้าดูได้อยู่</b><div style="font-size:13px;color:var(--color-slate-500)">รหัสลงท้ายด้วย <b>…' + esc(st.code_hint) + '</b></div></div></div>' +
+        '<dl class="cp-kv"><dt>สร้างเมื่อ</dt><dd>' + esc(thDate(st.created_at) || '—') + (st.created_by ? ' โดย ' + esc(st.created_by) : '') + '</dd>' +
+        '<dt>เจ้าบ้านเข้าแล้ว</dt><dd>' + (st.login_count || 0) + ' ครั้ง' + (st.last_login_at ? ' · ล่าสุด ' + esc(thDate(st.last_login_at)) + ' ' + esc(String(st.last_login_at).slice(11, 16)) + ' น.' : '') + '</dd></dl>' +
+        '<p style="font-size:12.5px;color:var(--color-slate-500);margin-top:12px;line-height:1.7">ระบบไม่เก็บตัวรหัสไว้ (เก็บแค่ลายนิ้วมือ) จึงแสดงรหัสเดิมซ้ำไม่ได้ — ถ้าต้องส่งใหม่ ให้สร้างรหัสใหม่ ลิงก์เดิมจะใช้ไม่ได้ทันที</p>' +
+        '<div class="cp-modal-actions"><button class="btn btn-primary" id="cpNew"><i data-lucide="refresh-cw"></i> สร้างรหัสใหม่</button><button class="btn btn-secondary" id="cpRevoke" style="color:var(--color-error-700)"><i data-lucide="lock-keyhole"></i> ปิดการเข้าถึง</button></div>';
+    } else {
+      html += '<div style="text-align:center"><div class="modal-icon info"><i data-lucide="qr-code"></i></div>' +
+        '<p style="font-size:14px;color:var(--color-slate-600);line-height:1.75;margin-top:8px">' + (st.exists ? 'การเข้าถึงของเจ้าบ้านถูกปิดอยู่' : 'ยังไม่เคยสร้างลิงก์ให้เจ้าบ้านของโครงการนี้') + '<br>สร้างแล้วจะได้ <b>QR code + ลิงก์ + รหัสเข้าบ้าน 8 ตัว</b> ไว้ส่งให้เจ้าบ้าน<br>เจ้าบ้านจะเห็นได้เฉพาะบ้านหลังนี้ และไม่เห็นเรื่องเงินเลย</p></div>' +
+        '<div class="cp-modal-actions"><button class="btn btn-primary" id="cpNew"><i data-lucide="sparkles"></i> สร้างลิงก์เข้าบ้าน</button></div>';
+    }
+    Modal.show(html, 'modal-lg'); icons();
+    const nb = $('#cpNew');
+    if (nb) nb.onclick = async () => {
+      if (st.exists && st.active && !armed(nb, 'กดอีกครั้ง — ลิงก์เดิมจะใช้ไม่ได้')) return;
+      nb.disabled = true;
+      try { const c = unwrap(await API.callPost('client_access_create', { project_id: staffPid() })); renderShare(st, c); }
+      catch (e) { nb.disabled = false; Modal.toast('❌ ' + e.message, 3500); }
+    };
+    const rv = $('#cpRevoke');
+    if (rv) rv.onclick = async () => {
+      if (!armed(rv, 'กดอีกครั้งเพื่อปิด')) return;
+      try { unwrap(await API.callPost('client_access_revoke', { project_id: staffPid() })); Modal.close(); setTimeout(() => Modal.toast('ปิดการเข้าถึงแล้ว'), 220); }
+      catch (e) { Modal.toast('❌ ' + e.message, 3500); }
+    };
   }
+
+  // ── ดูภาพเต็มจอ ──────────────────────────────────────
+  function openLightbox(list, i) {
+    CP.lb = { list, i };
+    $('#lb').classList.add('open'); document.body.classList.add('lock');
+    showLb();
+  }
+  function showLb() {
+    const { list, i } = CP.lb; const p = list[i]; if (!p) return;
+    const img = $('#lbImg'); img.style.opacity = '0';
+    img.onload = () => { img.style.opacity = '1'; };
+    img.src = p.url; img.alt = p.caption || p.room || '';
+    $('#lbCount').textContent = (i + 1) + ' / ' + list.length;
+    $('#lbCap').innerHTML = '<b>' + esc(p.caption || p.room || '') + '</b><span>' + esc([p.caption ? p.room : '', thDate(p.date)].filter(Boolean).join(' · ')) + '</span>';
+    $('#lbPrev').style.visibility = list.length > 1 ? '' : 'hidden';
+    $('#lbNext').style.visibility = list.length > 1 ? '' : 'hidden';
+    [i - 1, i + 1].forEach((k) => { const q = list[(k + list.length) % list.length]; if (q) { const im = new Image(); im.src = q.url; } });
+  }
+  function stepLb(d) { const n = CP.lb.list.length; if (n < 2) return; CP.lb.i = (CP.lb.i + d + n) % n; showLb(); }
+  function closeLb() { $('#lb').classList.remove('open'); if (!document.querySelector('.cp-sheet.open')) document.body.classList.remove('lock'); }
+  $('#lbClose').onclick = closeLb;
+  $('#lbPrev').onclick = (e) => { e.stopPropagation(); stepLb(-1); };
+  $('#lbNext').onclick = (e) => { e.stopPropagation(); stepLb(1); };
+  $('#lbStage').addEventListener('click', (e) => { if (e.target.id === 'lbStage') closeLb(); });
+  let tx = null;
+  $('#lbStage').addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; }, { passive: true });
+  $('#lbStage').addEventListener('touchend', (e) => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 45) stepLb(dx < 0 ? 1 : -1); tx = null; });
+  document.addEventListener('keydown', (e) => {
+    if ($('#lb').classList.contains('open')) {
+      if (e.key === 'Escape') closeLb(); else if (e.key === 'ArrowLeft') stepLb(-1); else if (e.key === 'ArrowRight') stepLb(1);
+      return;
+    }
+    if (e.key === 'Escape' && !document.querySelector('#modalBg.show')) {
+      if ($('#pickSheet').classList.contains('open')) closeSheet('pickSheet');
+      else if ($('#roomSheet').classList.contains('open')) closeSheet('roomSheet');
+    }
+  });
+
+  icons();
+  load();
 })();
-
-function afterInitialLoad() {
-  lastLoadAt = Date.now();
-  startRelativeTimeTicker();
-}
-
 </script>
 </body>
 </html>

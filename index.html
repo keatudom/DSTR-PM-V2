@@ -114,6 +114,9 @@
         <div class="about-link">
           <a href="about.html" class="btn btn-secondary btn-sm">เกี่ยวกับเรา · DESIGNTERIOR</a>
         </div>
+        <div class="about-link" style="margin-top:var(--space-3)">
+          <a href="client-login.html" style="font-size:var(--text-sm);color:var(--color-slate-500)">เป็นเจ้าของบ้าน? เข้าดูความคืบหน้าบ้านของคุณ →</a>
+        </div>
       </div>
     </div>
   </div>
@@ -128,7 +131,8 @@
 
   // ถ้า login อยู่แล้ว → HR ไปใบลงเวลา, ที่เหลือไป projects.html
   if (Auth.isLoggedIn()) {
-    window.location.href = (Auth.getRole() === 'hr') ? 'hr.html' : 'projects.html';
+    const r = Auth.getRole();
+    window.location.href = r === 'client' ? 'client.html' : (r === 'hr' ? 'hr.html' : 'projects.html');
   }
 
   // ── Phase G: Sign in with Google (GIS) — ตรรกะเดิมเป๊ะ ──
