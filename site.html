@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="th" data-mode="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>หน้างานวันนี้ — DSTR PM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/dstr-pm-theme.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#17120D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DSTR">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<!--
+  site.html — หน้างาน SE ชั้น 1 (2026-12-23)
+  หน้าเดียวจบ: งานวันนี้ (ติ๊กเสร็จพร้อมรูป) · ขอของ · รับของ · ปัญหา · ก่อนเลิกงาน
+  ต้องเปิดด้วย ?project=<รหัสโครงการ> เสมอ — ไม่มี = ไม่โหลด (กันลงข้อมูลผิดบ้าน)
+  ไม่มีตัวเลขเงินในหน้านี้
+-->
+<style>
+  /* ธีมกลาง (css/dstr-pm-theme.css) โหมดหน้างาน = ครีม หมึกดำ คาราเมล · อ่านกลางแดด ปุ่มใหญ่ ≥56px */
+  body { margin:0; }
+  .app { max-width:520px; margin:0 auto; padding-bottom:96px; }
+  .hdr { background:var(--side); color:#F5F2F0; padding:16px 16px 14px; }
+  .hdr-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .hdr .logo { font-size:14px; margin-bottom:4px; }
+  .hdr-proj { font-size:19px; font-weight:700; line-height:1.3; }
+  .hdr-date { font-size:15px; opacity:.85; margin-top:3px; }
+  .hdr-user { font-size:14px; opacity:.9; text-align:right; }
+  .hdr-user a { color:#E6C98A; }
+  .hdr-prog { margin-top:12px; font-size:15px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .hdr-prog span { background:rgba(245,242,240,.12); border-radius:999px; padding:3px 10px; }
+  .hdr .bar { margin-top:10px; background:rgba(245,242,240,.15); border-color:transparent; height:8px; }
+  .hdr .bar > i { background:#C9A45C; }
+  .rules { margin:12px 14px 0; background:var(--warn-bg); color:var(--warn); border-radius:var(--r); padding:10px 12px; font-size:15px; line-height:1.55; }
+  .rules b { color:var(--warn); }
+  .tabs { position:fixed; left:0; right:0; bottom:0; background:var(--panel); border-top:1px solid var(--line); display:grid; grid-template-columns:repeat(5,1fr); max-width:520px; margin:0 auto; z-index:20; padding-bottom:env(safe-area-inset-bottom); }
+  .tab { min-height:64px; border:none; border-top:3px solid transparent; background:none; font-family:inherit; font-size:14px; font-weight:600; color:var(--mut); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; cursor:pointer; position:relative; }
+  .tab.on { color:var(--tx); background:var(--panel2); border-top-color:var(--accent2); }
+  .tab .ic { font-size:21px; line-height:1; }
+  .tab .badge { position:absolute; top:6px; right:calc(50% - 24px); background:var(--risk); color:#fff; border-radius:10px; font-size:12px; padding:1px 6px; }
+  .body { padding:14px; }
+  .sec-h { font-size:16px; font-weight:700; color:var(--tx); margin:18px 0 8px; display:flex; justify-content:space-between; align-items:center; }
+  .sec-h:first-child { margin-top:4px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:14px; margin-bottom:10px; }
+  .card.late { border-color:var(--warn); border-left:4px solid var(--warn); }
+  .card.done { opacity:.72; }
+  .card.urgent { border-color:var(--risk); border-left:4px solid var(--risk); }
+  .row { display:flex; gap:10px; align-items:flex-start; }
+  .grow { flex:1; min-width:0; }
+  .t-name { font-size:17px; font-weight:700; color:var(--tx); line-height:1.4; }
+  .t-meta { font-size:14px; color:var(--mut); margin-top:4px; line-height:1.5; }
+  .tg { display:inline-block; font-size:13px; font-weight:600; border-radius:999px; padding:2px 9px; margin:4px 4px 0 0; background:var(--panel2); color:var(--tx2); }
+  .tg.cam { background:var(--info-bg); color:var(--info); }
+  .tg.warn { background:var(--warn-bg); color:var(--warn); }
+  .tg.ok { background:var(--ok-bg); color:var(--ok); }
+  .btn { min-height:52px; min-width:52px; border:none; border-radius:var(--r-sm); font-family:inherit; font-size:16px; font-weight:700; cursor:pointer; padding:0 16px; }
+  .btn-p { background:var(--btn); color:var(--btn-tx); }
+  .btn-s { background:var(--panel2); color:var(--tx); border:1px solid var(--line); }
+  .btn-ok { background:var(--ok); color:#fff; }
+  .btn-w { width:100%; min-height:56px; font-size:17px; margin-top:12px; }
+  .btn[disabled] { opacity:.5; }
+  .empty { text-align:center; color:var(--mut); font-size:15px; padding:22px 10px; background:var(--panel); border:1px dashed var(--line); border-radius:var(--r); }
+  label.lb { display:block; font-size:15px; font-weight:600; color:var(--tx2); margin:12px 0 6px; }
+  .inp, .ta, .sel { width:100%; box-sizing:border-box; border:1px solid var(--line); border-radius:var(--r-sm); padding:12px; font-size:17px; font-family:inherit; background:var(--input); color:var(--tx); min-height:52px; }
+  .ta { min-height:84px; resize:vertical; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .photo { display:flex; align-items:center; gap:10px; margin-top:6px; }
+  .photo label { font-size:16px; font-weight:700; color:var(--tx); background:var(--panel2); border:1px solid var(--line); border-radius:var(--r-sm); padding:12px 16px; cursor:pointer; min-height:52px; box-sizing:border-box; display:flex; align-items:center; gap:6px; }
+  .photo img { width:56px; height:56px; border-radius:var(--r-sm); object-fit:cover; display:none; border:1px solid var(--line); }
+  .seg { display:flex; gap:8px; }
+  .seg button { flex:1; min-height:52px; border:1px solid var(--line); background:var(--panel); border-radius:var(--r-sm); font-family:inherit; font-size:16px; font-weight:600; color:var(--tx2); }
+  .seg button.on { border:2px solid var(--tx); background:var(--panel2); color:var(--tx); }
+  .seg button.on.red { border-color:var(--risk); background:var(--risk-bg); color:var(--risk); }
+  .sheet-bg { position:fixed; inset:0; background:rgba(23,18,13,.5); display:none; z-index:40; }
+  .sheet { position:fixed; left:0; right:0; bottom:0; max-width:520px; margin:0 auto; background:var(--panel); border-radius:12px 12px 0 0; padding:18px 16px 24px; z-index:41; display:none; max-height:88vh; overflow:auto; box-sizing:border-box; }
+  .sheet.show, .sheet-bg.show { display:block; }
+  .sheet h3 { margin:0 0 4px; font-size:19px; }
+  .toast { position:fixed; left:50%; top:16px; transform:translateX(-50%); background:var(--tx); color:var(--bg); padding:12px 16px; border-radius:var(--r); font-size:16px; z-index:60; display:none; max-width:90%; text-align:center; }
+  .toast.err { background:var(--risk); color:#fff; }
+  .fatal { margin:30px 16px; background:var(--panel); border:1px solid var(--risk); color:var(--risk); border-radius:var(--r); padding:18px; font-size:16px; line-height:1.6; }
+  .chk { display:flex; align-items:center; gap:12px; }
+  .chk .box { width:36px; height:36px; border-radius:var(--r-sm); border:2px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:20px; flex:none; background:var(--panel); padding:0; }
+  .chk.on .box { border-color:var(--ok); background:var(--ok-bg); color:var(--ok); }
+  .thumb { width:48px; height:48px; border-radius:var(--r-sm); object-fit:cover; flex:none; }
+</style>
+</head>
+<body class="dt">
+<div class="app">
+  <div class="hdr">
+    <div class="hdr-top">
+      <div>
+        <div class="logo">DESIGNTERIOR · ทีมหน้างาน</div>
+        <div class="hdr-proj" id="hProj">กำลังโหลด…</div>
+        <div class="hdr-date" id="hDate"></div>
+      </div>
+      <div class="hdr-user" id="hUser"></div>
+    </div>
+    <div class="hdr-prog" id="hProg"></div>
+    <div class="bar"><i id="hBar" style="width:0"></i></div>
+  </div>
+  <div class="rules" id="rules" style="display:none"></div>
+  <div class="body" id="view"></div>
+</div>
+
+<nav class="tabs" id="tabs">
+  <button class="tab on" data-t="today"><span class="ic">📋</span>งานวันนี้<span class="badge" id="bToday" style="display:none"></span></button>
+  <button class="tab" data-t="request"><span class="ic">🛒</span>ขอของ</button>
+  <button class="tab" data-t="receive"><span class="ic">📦</span>รับของ<span class="badge" id="bRecv" style="display:none"></span></button>
+  <button class="tab" data-t="issue"><span class="ic">⚠️</span>ปัญหา<span class="badge" id="bIssue" style="display:none"></span></button>
+  <button class="tab" data-t="close"><span class="ic">🌙</span>ปิดวัน<span class="badge" id="bClose" style="display:none"></span></button>
+</nav>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/api.js"></script>
+<script>
+(function () {
+  'use strict';
+  var QS = new URL(location.href).searchParams;
+  var PID = QS.get('project') || '';
+  var ASOF = /^\d{4}-\d{2}-\d{2}$/.test(QS.get('date') || '') ? QS.get('date') : '';  // ?date= ดูล่วงหน้า/ย้อนหลัง
+  var B = null;            // ข้อมูลทั้งหน้า (site_bundle)
+  var TAB = 'today';
+  var PHOTO = {};          // รูปที่เตรียมไว้ ต่อช่อง
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  var TH_D = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+  function thDate(s, withDay) {
+    if (!s) return '';
+    var d = new Date(s + 'T00:00:00');
+    return (withDay ? 'วัน' + TH_D[d.getDay()] + 'ที่ ' : '') + d.getDate() + ' ' + TH_M[d.getMonth()] + ' ' + String(d.getFullYear() + 543).slice(2);
+  }
+  function toast(msg, err) {
+    var t = $('toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.style.display = 'block';
+    clearTimeout(toast._h); toast._h = setTimeout(function () { t.style.display = 'none'; }, err ? 4500 : 2200);
+  }
+  function fatal(html) { $('view').innerHTML = '<div class="fatal">' + html + '</div>'; $('tabs').style.display = 'none'; }
+
+  function call(action, params) {
+    params = Object.assign({ project_id: PID }, params || {});
+    return API.callPost(action, params).then(function (r) {
+      if (!r || r.ok === false) throw new Error((r && r.error) || 'เชื่อมต่อไม่สำเร็จ');
+      return r.data;
+    });
+  }
+
+  // ⚠️ ย่อรูปก่อนส่ง (1280 px / 0.72) — ค่าเดียวกับหน้าเช็คอิน กันรูปใหญ่อัปหาย
+  function readPhoto(input, slot, imgId) {
+    var f = input.files && input.files[0]; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function (e) {
+      var raw = e.target.result, img = new Image();
+      var done = function (u) { PHOTO[slot] = u; var t = $(imgId); if (t) { t.src = u; t.style.display = 'block'; } };
+      img.onload = function () {
+        try {
+          var MAX = 1280, w = img.width, h = img.height;
+          if (w >= h && w > MAX) { h = Math.round(h * MAX / w); w = MAX; } else if (h > w && h > MAX) { w = Math.round(w * MAX / h); h = MAX; }
+          var cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          done(cv.toDataURL('image/jpeg', 0.72));
+        } catch (err) { done(raw); }
+      };
+      img.onerror = function () { done(raw); };
+      img.src = raw;
+    };
+    rd.readAsDataURL(f);
+  }
+  function photoField(slot, label) {
+    var id = 'ph_' + slot;
+    return '<div class="photo"><label>📷 ' + esc(label || 'ถ่าย/เลือกรูป') +
+      '<input type="file" accept="image/*" capture="environment" hidden data-slot="' + slot + '" data-img="' + id + '"></label>' +
+      '<img id="' + id + '" alt=""></div>';
+  }
+  document.addEventListener('change', function (e) {
+    var el = e.target;
+    if (el && el.matches && el.matches('input[type=file][data-slot]')) readPhoto(el, el.getAttribute('data-slot'), el.getAttribute('data-img'));
+  });
+
+  function openSheet(html) { $('sheet').innerHTML = html; $('sheet').classList.add('show'); $('sheetBg').classList.add('show'); }
+  function closeSheet() { $('sheet').classList.remove('show'); $('sheetBg').classList.remove('show'); PHOTO = {}; }
+  $('sheetBg').onclick = closeSheet;
+
+  // ── โหลด ──────────────────────────────────────────────
+  function load() {
+    return call('site_bundle', ASOF ? { date: ASOF } : {}).then(function (d) { B = d; renderHeader(); render(); })
+      .catch(function (e) {
+        var m = String(e.message || e);
+        if (/Google|เข้าสู่ระบบ|เซสชัน/.test(m)) {
+          fatal('หน้านี้ต้องเข้าสู่ระบบด้วยบัญชี Google ของบริษัท<br><br><a href="index.html">ไปหน้าเข้าสู่ระบบ</a>');
+        } else if (/ไม่มีสิทธิ์/.test(m)) {
+          fatal(esc(m) + '<br><br>ให้แอดมินเพิ่มชื่อคุณเข้าโครงการนี้ก่อน');
+        } else {
+          fatal('โหลดข้อมูลไม่สำเร็จ: ' + esc(m) + '<br><br><button class="btn btn-p" onclick="location.reload()">ลองใหม่</button>');
+        }
+      });
+  }
+
+  function renderHeader() {
+    $('hProj').textContent = B.project.name || B.project.id;
+    $('hDate').textContent = thDate(B.today, true) + (ASOF ? ' (ดูแบบเลือกวัน)' : '');
+    var u = (typeof Auth !== 'undefined' && Auth.getUser && Auth.getUser()) || {};
+    $('hUser').innerHTML = esc(u.name || '') + '<br><a href="#" id="logout" style="white-space:nowrap">ออกจากระบบ</a>';
+    $('logout').onclick = function (e) { e.preventDefault(); Auth.logout(); location.href = 'index.html'; };
+    var left = '';
+    if (B.project.hand_date) {
+      var n = Math.round((new Date(B.project.hand_date + 'T00:00:00') - new Date(B.today + 'T00:00:00')) / 864e5);
+      left = '<span>ส่งมอบ ' + thDate(B.project.hand_date) + ' (อีก ' + n + ' วัน)</span>';
+    }
+    $('hProg').innerHTML = '<span>เสร็จแล้ว ' + B.progress.done + ' / ' + B.progress.total + ' งาน</span>' + left;
+    $('hBar').style.width = (B.progress.total ? Math.round(B.progress.done * 100 / B.progress.total) : 0) + '%';
+    var r = B.rules || {};
+    if (r.hours || (r.notes || []).length) {
+      $('rules').style.display = 'block';
+      $('rules').innerHTML = '<b>กฎนิติ:</b> เข้างาน ' + esc(r.days) + ' ' + esc(r.hours) +
+        ((r.notes || []).length ? '<br>' + r.notes.map(esc).join(' · ') : '');
+    }
+    var late = B.tasks_late.length;
+    var badge = function (id, n) { var el = $(id); el.textContent = n; el.style.display = n ? '' : 'none'; };
+    badge('bToday', late);
+    badge('bRecv', B.purchase.filter(function (x) { return x.overdue; }).length);
+    badge('bIssue', B.issues.length);
+    // ปิดวัน: โชว์จำนวนข้อที่ยังไม่เช็ก ให้เห็นก่อนออกจากหน้างาน
+    var gotK = {}; (B.checks || []).forEach(function (c) { if (c.done === 'TRUE') gotK[c.check_key] = 1; });
+    badge('bClose', ((B.rules && B.rules.checks) || []).filter(function (c) { return !gotK[c.key]; }).length);
+  }
+
+  // ── แท็บ ──────────────────────────────────────────────
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
+    b.onclick = function () {
+      TAB = b.getAttribute('data-t');
+      Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (x) { x.classList.toggle('on', x === b); });
+      render(); window.scrollTo(0, 0);
+    };
+  });
+  function render() {
+    if (!B) return;
+    var v = $('view');
+    if (TAB === 'today') v.innerHTML = vToday();
+    else if (TAB === 'request') v.innerHTML = vRequest();
+    else if (TAB === 'receive') v.innerHTML = vReceive();
+    else if (TAB === 'issue') v.innerHTML = vIssue();
+    else v.innerHTML = vClose();
+  }
+
+  // 1) งานวันนี้
+  function taskCard(t, cls) {
+    var chips = (t.codes || []).map(function (c) { return '<span class="tg">' + esc(c) + '</span>'; }).join('');
+    if (t.photo_required === 'TRUE') chips += '<span class="tg cam">📷 ต้องมีรูป</span>';
+    if (t.photos) chips += '<span class="tg ok">มีรูป ' + t.photos + '</span>';
+    if ((t.waiting_for || []).length) chips += '<span class="tg warn">รอ: ' + t.waiting_for.map(function (w) { return esc(w.name); }).join(' · ') + '</span>';
+    var btn = cls === 'done'
+      ? '<button class="btn btn-s" data-undo="' + esc(t.id) + '">ยกเลิก</button>'
+      : '<button class="btn btn-ok" data-tick="' + esc(t.id) + '">✓ เสร็จ</button>';
+    return '<div class="card ' + (cls || '') + '"><div class="row"><div class="grow">' +
+      '<div class="t-name">' + esc(t.name) + '</div>' +
+      '<div class="t-meta">' + esc(t.plan_key) + ' · ' + esc(t.team || t.person_in_charge || '') + (t.zone ? ' · ' + esc(t.zone) : '') +
+      '<br>ตามแผน ' + thDate(t.start_date) + (t.end_date !== t.start_date ? ' – ' + thDate(t.end_date) : '') + '</div>' +
+      '<div>' + chips + '</div></div>' + btn + '</div></div>';
+  }
+  function vToday() {
+    var h = '';
+    if (B.tasks_late.length) h += '<div class="sec-h">⏰ เลยกำหนด (' + B.tasks_late.length + ')</div>' + B.tasks_late.map(function (t) { return taskCard(t, 'late'); }).join('');
+    h += '<div class="sec-h">📋 งานวันนี้ (' + B.tasks_today.length + ')</div>';
+    h += B.tasks_today.length ? B.tasks_today.map(function (t) { return taskCard(t); }).join('') : '<div class="empty">วันนี้ไม่มีงานตามแผน</div>';
+    if (B.tasks_done_today.length) h += '<div class="sec-h">✅ เสร็จวันนี้ (' + B.tasks_done_today.length + ')</div>' + B.tasks_done_today.map(function (t) { return taskCard(t, 'done'); }).join('');
+    return h;
+  }
+  function findTask(id) {
+    return B.tasks_today.concat(B.tasks_late, B.tasks_done_today).filter(function (t) { return t.id === id; })[0];
+  }
+  function tickSheet(id) {
+    var t = findTask(id); if (!t) return;
+    var need = t.photo_required === 'TRUE' && !t.photos;
+    openSheet('<h3>ติ๊กงานเสร็จ</h3><div class="t-meta">' + esc(t.plan_key) + ' · ' + esc(t.name) + '</div>' +
+      ((t.waiting_for || []).length ? '<div class="rules" style="margin:10px 0 0">งานก่อนหน้ายังไม่ติ๊ก: ' + t.waiting_for.map(function (w) { return esc(w.name); }).join(' · ') + ' — ถ้าทำเสร็จจริงแล้ว ติ๊กต่อได้</div>' : '') +
+      '<label class="lb">รูปงานที่เสร็จ' + (need ? ' (จำเป็น)' : ' (ถ้ามี)') + '</label>' + photoField('tick', 'ถ่ายรูปงาน') +
+      '<label class="lb">หมายเหตุ</label><textarea class="ta" id="tickNote" placeholder="เช่น เหลือเก็บซิลิโคนมุมซ้าย"></textarea>' +
+      '<button class="btn btn-ok btn-w" id="tickGo">ยืนยัน เสร็จแล้ว</button><button class="btn btn-s btn-w" id="sheetX">ยกเลิก</button>');
+    $('sheetX').onclick = closeSheet;
+    $('tickGo').onclick = function () {
+      if (need && !PHOTO.tick) { toast('งานหน้างานต้องแนบรูปก่อนติ๊กเสร็จ', true); return; }
+      var b = this; b.disabled = true; b.textContent = 'กำลังบันทึก…';
+      call('site_tick_task', { task_id: t.id, photo: PHOTO.tick || '', note: $('tickNote').value.trim() })
+        .then(function () { closeSheet(); toast('บันทึกแล้ว ✓'); return load(); })
+        .catch(function (e) { b.disabled = false; b.textContent = 'ยืนยัน เสร็จแล้ว'; toast(e.message, true); });
+    };
+  }
+
+  // 2) ขอของ
+  function vRequest() {
+    var planned = B.purchase.filter(function (x) { return x.status === 'planned'; });
+    var asked = B.purchase.filter(function (x) { return x.status !== 'planned'; });
+    var h = '<div class="sec-h">🛒 ของในแผนที่ต้องใช้ภายใน 7 วัน (' + planned.length + ')</div>';
+    h += planned.length ? planned.map(function (x) { return prCard(x, '<button class="btn btn-p" data-ask="' + esc(x.pr_id) + '">ขอ</button>'); }).join('')
+      : '<div class="empty">ไม่มีของในแผนที่ต้องขอช่วงนี้</div>';
+    h += '<div class="sec-h">✏️ ขอของนอกแผน</div><div class="card">' +
+      '<label class="lb" style="margin-top:0">ของที่ต้องการ</label><input class="inp" id="rqName" placeholder="เช่น ซิลิโคนใส 3 หลอด">' +
+      '<div class="two"><div><label class="lb">จำนวน</label><input class="inp" id="rqQty" inputmode="decimal"></div>' +
+      '<div><label class="lb">หน่วย</label><input class="inp" id="rqUnit" placeholder="หลอด / แผ่น"></div></div>' +
+      '<label class="lb">วันที่ต้องใช้</label><input class="inp" type="date" id="rqNeed" value="' + esc(B.today) + '">' +
+      '<label class="lb">ใช้กับงาน (ถ้ามี)</label>' + taskSelect('rqTask') +
+      '<label class="lb">หมายเหตุ</label><textarea class="ta" id="rqNote"></textarea>' +
+      '<button class="btn btn-p btn-w" id="rqGo">ส่งคำขอให้ PM</button></div>';
+    if (asked.length) h += '<div class="sec-h">📨 ขอแล้ว รอของ (' + asked.length + ')</div>' + asked.map(function (x) { return prCard(x, ''); }).join('');
+    return h;
+  }
+  function prCard(x, btn) {
+    var codes = []; try { codes = JSON.parse(x.codes || '[]'); } catch (e) { codes = []; }
+    var st = { planned: 'ในแผน', requested: 'ขอแล้ว', approved: 'อนุมัติแล้ว', ordered: 'สั่งแล้ว' }[x.status] || x.status;
+    return '<div class="card ' + (x.overdue ? 'late' : '') + '"><div class="row"><div class="grow"><div class="t-name">' + esc(x.name) + '</div>' +
+      '<div class="t-meta">' + (x.qty != null ? esc(x.qty) + ' ' + esc(x.unit || '') + ' · ' : '') + 'ต้องใช้ ' + thDate(x.need_date) +
+      (x.need_task ? ' (งาน ' + esc(x.need_task) + ')' : '') + (x.type_label ? '<br>' + esc(x.type_label) : '') + '</div>' +
+      '<div>' + codes.map(function (c) { return '<span class="tg">' + esc(c) + '</span>'; }).join('') +
+      '<span class="tg ' + (x.overdue ? 'warn' : '') + '">' + esc(st) + (x.overdue ? ' · เลยวันต้องใช้' : '') + '</span>' +
+      (x.source === 'site' ? '<span class="tg cam">ขอจากหน้างาน</span>' : '') + '</div></div>' + btn + '</div></div>';
+  }
+  function taskSelect(id) {
+    var list = B.tasks_today.concat(B.tasks_late);
+    return '<select class="sel" id="' + id + '"><option value="">— ไม่ระบุ —</option>' +
+      list.map(function (t) { return '<option value="' + esc(t.plan_key) + '" data-id="' + esc(t.id) + '" data-code="' + esc((t.codes || [])[0] || '') + '">' + esc(t.plan_key + ' ' + t.name) + '</option>'; }).join('') + '</select>';
+  }
+
+  // 3) รับของ
+  function vReceive() {
+    var h = '<div class="sec-h">📦 ของที่ต้องมาถึง (ภายใน 7 วัน + ค้างรับ) (' + B.purchase.length + ')</div>';
+    h += B.purchase.length ? B.purchase.map(function (x) { return prCard(x, '<button class="btn btn-ok" data-recv="' + esc(x.pr_id) + '">รับแล้ว</button>'); }).join('')
+      : '<div class="empty">ไม่มีของที่ต้องรับช่วงนี้</div>';
+    return h;
+  }
+  function recvSheet(id) {
+    var x = B.purchase.filter(function (r) { return r.pr_id === id; })[0]; if (!x) return;
+    openSheet('<h3>รับของเข้าหน้างาน</h3><div class="t-meta">' + esc(x.name) + '</div>' +
+      '<label class="lb">จำนวนที่รับ</label><input class="inp" id="rcQty" inputmode="decimal" value="' + esc(x.qty == null ? '' : x.qty) + '">' +
+      '<label class="lb">รูปของ/ใบส่งของ</label>' + photoField('recv', 'ถ่ายรูป') +
+      '<label class="lb">หมายเหตุ (ของเสีย/ไม่ครบ)</label><textarea class="ta" id="rcNote"></textarea>' +
+      '<label class="lb"><input type="checkbox" id="rcPart"> ยังมาไม่ครบ (รับบางส่วน)</label>' +
+      '<button class="btn btn-ok btn-w" id="rcGo">บันทึกรับของ</button><button class="btn btn-s btn-w" id="sheetX">ยกเลิก</button>');
+    $('sheetX').onclick = closeSheet;
+    $('rcGo').onclick = function () {
+      var b = this; b.disabled = true;
+      call('site_receive_pr', { pr_id: id, qty: $('rcQty').value.trim(), photo: PHOTO.recv || '', note: $('rcNote').value.trim(), partial: $('rcPart').checked })
+        .then(function () { closeSheet(); toast('รับของแล้ว ✓'); return load(); })
+        .catch(function (e) { b.disabled = false; toast(e.message, true); });
+    };
+  }
+
+  // 4) ปัญหา
+  var SEV = 'normal';
+  function vIssue() {
+    var h = '<div class="sec-h">⚠️ แจ้งปัญหาหน้างาน</div><div class="card">' +
+      '<label class="lb" style="margin-top:0">เกิดอะไรขึ้น</label><textarea class="ta" id="isText" placeholder="เช่น ผนังเดิมไม่ได้ฉาก ต่างกัน 2 ซม."></textarea>' +
+      '<label class="lb">ความเร่งด่วน</label><div class="seg"><button data-sev="normal" class="' + (SEV === 'normal' ? 'on' : '') + '">ทั่วไป</button>' +
+      '<button data-sev="urgent" class="red ' + (SEV === 'urgent' ? 'on' : '') + '">ด่วน งานหยุด</button></div>' +
+      '<label class="lb">เกี่ยวกับงาน (ถ้ามี)</label>' + taskSelect('isTask') +
+      '<label class="lb">รูป</label>' + photoField('issue', 'ถ่ายรูปปัญหา') +
+      '<button class="btn btn-p btn-w" id="isGo">ส่งให้ PM</button></div>';
+    h += '<div class="sec-h">🔓 ยังไม่ปิด (' + B.issues.length + ')</div>';
+    h += B.issues.length ? B.issues.map(function (i) {
+      return '<div class="card ' + (i.severity === 'urgent' ? 'urgent' : '') + '"><div class="row">' +
+        (i.photo_url ? '<img class="thumb" src="' + esc(i.photo_url) + '" alt="">' : '') +
+        '<div class="grow"><div class="t-name">' + esc(i.text) + '</div><div class="t-meta">' + thDate(i.date) + ' · ' + esc(i.created_by) +
+        (i.ff_code ? ' · ' + esc(i.ff_code) : '') + (i.severity === 'urgent' ? ' · <b style="color:var(--risk)">ด่วน</b>' : '') + '</div></div>' +
+        '<button class="btn btn-s" data-close="' + esc(i.issue_id) + '">ปิด</button></div></div>';
+    }).join('') : '<div class="empty">ไม่มีปัญหาค้าง</div>';
+    return h;
+  }
+
+  // 5) ก่อนเลิกงาน (กฎนิติ)
+  function vClose() {
+    var checks = (B.rules && B.rules.checks) || [];
+    var got = {}; (B.checks || []).forEach(function (c) { got[c.check_key] = c; });
+    var h = '<div class="sec-h">🌙 เช็กก่อนเลิกงาน ' + thDate(B.today) + '</div>';
+    if (!checks.length) return h + '<div class="empty">โครงการนี้ยังไม่ได้ตั้งรายการเช็ก</div>';
+    h += checks.map(function (c) {
+      var g = got[c.key], on = g && g.done === 'TRUE';
+      return '<div class="card"><div class="chk ' + (on ? 'on' : '') + '"><div class="box">' + (on ? '✓' : '') + '</div><div class="grow">' +
+        '<div class="t-name">' + esc(c.label) + '</div><div class="t-meta">' + (on ? 'เช็กแล้ว · ' + esc(g.checked_by) + ' ' + esc(String(g.checked_at || '').slice(11, 16)) : (c.photo ? '📷 ต้องมีรูป' : '')) + '</div></div>' +
+        (on ? (g.photo_url ? '<img class="thumb" src="' + esc(g.photo_url) + '" alt="">' : '') : '<button class="btn btn-ok" data-chk="' + esc(c.key) + '">เช็ก</button>') + '</div></div>';
+    }).join('');
+    return h;
+  }
+  function checkSheet(key) {
+    var c = ((B.rules && B.rules.checks) || []).filter(function (x) { return x.key === key; })[0]; if (!c) return;
+    openSheet('<h3>' + esc(c.label) + '</h3>' + (c.photo ? '<label class="lb">รูปยืนยัน (จำเป็น)</label>' + photoField('chk', 'ถ่ายรูป') : '') +
+      '<label class="lb">หมายเหตุ</label><textarea class="ta" id="ckNote"></textarea>' +
+      '<button class="btn btn-ok btn-w" id="ckGo">ยืนยัน</button><button class="btn btn-s btn-w" id="sheetX">ยกเลิก</button>');
+    $('sheetX').onclick = closeSheet;
+    $('ckGo').onclick = function () {
+      if (c.photo && !PHOTO.chk) { toast('รายการนี้ต้องแนบรูป', true); return; }
+      var b = this; b.disabled = true;
+      call('site_set_check', { check_key: key, photo: PHOTO.chk || '', note: $('ckNote').value.trim() })
+        .then(function () { closeSheet(); toast('บันทึกแล้ว ✓'); return load(); })
+        .catch(function (e) { b.disabled = false; toast(e.message, true); });
+    };
+  }
+
+  // ── ปุ่มทั้งหน้า (คลิกเดียวจัดการทุกปุ่ม) ─────────────────
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('button') : null; if (!el) return;
+    var a;
+    if ((a = el.getAttribute('data-tick'))) return tickSheet(a);
+    if ((a = el.getAttribute('data-undo'))) {
+      if (!confirm('ยกเลิกสถานะเสร็จของงานนี้?')) return;
+      return call('site_tick_task', { task_id: a, undo: true }).then(load).catch(function (er) { toast(er.message, true); });
+    }
+    if ((a = el.getAttribute('data-recv'))) return recvSheet(a);
+    if ((a = el.getAttribute('data-chk'))) return checkSheet(a);
+    if ((a = el.getAttribute('data-ask'))) {
+      el.disabled = true;
+      return call('site_create_pr', { pr_id: a }).then(function () { toast('ส่งคำขอแล้ว ✓'); return load(); })
+        .catch(function (er) { el.disabled = false; toast(er.message, true); });
+    }
+    if ((a = el.getAttribute('data-close'))) {
+      var note = prompt('ปิดปัญหานี้ — แก้ยังไง (ไม่บังคับ)', '');
+      if (note === null) return;
+      return call('site_close_issue', { issue_id: a, note: note }).then(function () { toast('ปิดแล้ว ✓'); return load(); })
+        .catch(function (er) { toast(er.message, true); });
+    }
+    if ((a = el.getAttribute('data-sev'))) { SEV = a; return render(); }
+    if (el.id === 'rqGo') {
+      var name = $('rqName').value.trim();
+      if (!name) return toast('พิมพ์ชื่อของที่ต้องการก่อน', true);
+      el.disabled = true;
+      return call('site_create_pr', { name: name, qty: $('rqQty').value.trim(), unit: $('rqUnit').value.trim(), need_date: $('rqNeed').value,
+        need_task: $('rqTask').value, note: $('rqNote').value.trim() })
+        .then(function () { toast('ส่งคำขอให้ PM แล้ว ✓'); return load(); })
+        .catch(function (er) { el.disabled = false; toast(er.message, true); });
+    }
+    if (el.id === 'isGo') {
+      var text = $('isText').value.trim();
+      if (!text) return toast('พิมพ์รายละเอียดปัญหาก่อน', true);
+      var opt = $('isTask').selectedOptions[0];
+      el.disabled = true;
+      return call('site_create_issue', { text: text, severity: SEV, task_id: opt ? opt.getAttribute('data-id') || '' : '',
+        ff_code: opt ? opt.getAttribute('data-code') || '' : '', photo: PHOTO.issue || '' })
+        .then(function () { PHOTO = {}; SEV = 'normal'; toast('ส่งให้ PM แล้ว ✓'); return load(); })
+        .catch(function (er) { el.disabled = false; toast(er.message, true); });
+    }
+  });
+
+  // ── เริ่ม ──────────────────────────────────────────────
+  if (!PID) { fatal('ลิงก์นี้ไม่ได้ระบุโครงการ — เปิดจากลิงก์ที่ PM ส่งให้ (ต้องมี ?project=...)'); return; }
+  if (!Auth.getSession()) { location.href = 'index.html'; return; }
+  load();
+})();
+</script>
+</body>
+</html>

@@ -4,6 +4,7 @@
 // Session 2 เพิ่ม case ที่เหลือจาก INVENTORY.md
 // ============================================================
 import type { Env } from './lib/env.ts';
+import { pidOf } from './lib/db.ts';
 import * as auth from './modules/auth.ts';
 import * as checkin from './modules/checkin.ts'; // Session 2 — โมดูล 1
 import * as ffTasks from './modules/ff_tasks.ts'; // Session 2 — โมดูล 2
@@ -23,11 +24,53 @@ import * as gallery from './modules/gallery.ts'; // ★ คลังรูปภ
 import * as content from './modules/content.ts'; // ★ ท่อคอนเทนต์ สถานี 2-4 (2026-08-13)
 import * as tour from './modules/tour.ts'; // ★ เดินดูหน้างาน 360 (2026-08-18)
 import * as ffPlans from './modules/ff_plans.ts'; // ★ แผนไทม์ไลน์รายโครงการ (2026-08-29)
+import * as site from './modules/site.ts'; // ★ หน้างาน SE ชั้น 1 (2026-12-23)
+import * as pm from './modules/pm.ts'; // ★ หน้า PM ชั้น 2–3 (2026-12-23)
 
 export async function route(env: Env, action: string, p: Record<string, unknown>): Promise<unknown> {
   switch (action) {
     case 'ping':
       return { pong: true, time: new Date().toISOString() };
+
+    // 🦺 SITE — หน้างาน SE ชั้น 1 (งานวันนี้ · ติ๊กพร้อมรูป · ขอของ · รับของ · ปัญหา · เช็กลิสต์นิติ)
+    case 'site_bundle':
+      return site.siteBundle(env, p);
+    case 'site_tasks':
+      return site.siteTasks(env, p);
+    case 'site_tick_task':
+      return site.siteTickTask(env, p);
+    case 'site_create_pr':
+      return site.createPr(env, p);
+    case 'site_receive_pr':
+      return site.receivePr(env, p);
+    case 'site_create_issue':
+      return site.createIssue(env, p);
+    case 'site_close_issue':
+      return site.closeIssue(env, p);
+    case 'site_list_issues':
+      return site.listIssues(env, p);
+    case 'site_set_check':
+      return site.setDailyCheck(env, p);
+
+    // 📊 PM — ภาพรวม · งวดที่เบิกได้ · ใบขอซื้อ→ใบสั่งซื้อ→จ่าย · เงินสดจริงเทียบแผน · ต้นทุนจริงเทียบประเมิน
+    case 'pm_bundle':
+      return pm.pmBundle(env, p);
+    case 'pm_approve_pr':
+      return pm.approvePr(env, p);
+    case 'pm_cancel_pr':
+      return pm.cancelPr(env, p);
+    case 'pm_create_po':
+      return pm.createPo(env, p);
+    case 'pm_cancel_po':
+      return pm.cancelPo(env, p);
+    case 'pm_set_po_paid':
+      return pm.setPoPaid(env, p);
+    case 'pm_set_milestone':
+      return pm.setMilestone(env, p);
+    case 'pm_add_cash_entry':
+      return pm.addCashEntry(env, p);
+    case 'pm_delete_cash_entry':
+      return pm.deleteCashEntry(env, p);
 
     // 📊 getAll ‼raw (Code.js:621) — aggregate สำหรับ dashboard เก่า — Session 2
     case 'getAll':
@@ -365,7 +408,7 @@ export async function route(env: Env, action: string, p: Record<string, unknown>
 
     // 📅 แผนไทม์ไลน์ (Gantt) รายโครงการ — ย้ายออกจาก CONFIG.GANTT_PLAN (2026-08-29)
     case 'get_ff_plans':
-      return ffPlans.getFFPlans(env, String(p.project_id || 'bow-house'));
+      return ffPlans.getFFPlans(env, pidOf(p)); // 🔒 ไม่เดาโครงการ (2026-12-23)
     case 'save_ff_plan':
       return ffPlans.saveFFPlan(env, p);
     case 'delete_ff_plan':

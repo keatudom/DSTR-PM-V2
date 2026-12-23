@@ -41,9 +41,12 @@ export const TOKEN_REQUIRED = new Set<string>([
   'updatePayment', 'create_payment', 'update_payment_info',
   'upload_payment_slip', 'delete_payment_slip',
   'upload_contract_file', 'delete_contract_file',
-  //   ⚠️ ไม่ใส่ get_client_finance ตรงนี้ — แดชบอร์ดเรียกทุกครั้งที่เปิดหน้า
-  //      ถ้าปิดตอนนี้ แท็บการเงินจะว่างเงียบๆ สำหรับคนที่ล็อกอินด้วยรหัสผ่านรวม
-  //      → ปิดพร้อมกันตอนตัดยอดให้ทุกคนใช้ Google login
+  //   🔒 2026-12-23: คำสั่ง "อ่าน" ที่คืนตัวเลขเงินจริง — เดิมอยู่ READ และเปิดให้คนไม่ล็อกอินเรียกได้
+  //      (ALLOW_ANON_READ ยังเปิด → ใครรู้ที่อยู่ Worker ก็อ่านมูลค่าสัญญา/งวด/ยอดรับจ่ายได้)
+  //      → ย้ายไป FINANCE + ต้องมีบัตรผ่าน + ต้องระบุโครงการ (ดู FINANCE_READ ด้านล่าง)
+  //      ผลข้างเคียงที่ตั้งใจ: คนล็อกอินด้วยรหัสผ่านรวม/บทบาทที่ไม่มี FINANCE จะเห็นแท็บการเงิน
+  //      และการ์ดมูลค่าวัสดุในแดชบอร์ดเป็นข้อความ "ต้องเข้าสู่ระบบ" แทนตัวเลข (มติ "เงินเห็นเฉพาะ FINANCE")
+  'get_client_finance', 'get_contract_files', 'get_inventory_summary',
   // ยิงข้อความเข้ากลุ่ม LINE ของบริษัท
   '_run_line_digest', '_run_ops_digest', '_run_weekly_digest',
   // เสียเงินค่า AI ทุกครั้งที่กด
@@ -54,7 +57,49 @@ export const TOKEN_REQUIRED = new Set<string>([
   'client_get_home',
   'client_photo_add', 'client_photo_update', 'client_photo_remove',
   'client_access_get', 'client_access_create', 'client_access_revoke',
+  // 🦺 หน้างาน SE ชั้น 1 (2026-12-23) — ของใหม่ทั้งชุด เริ่มด้วยล็อกอิน Google เลย ไม่สร้างหนี้ใหม่
+  ...SITE_ACTIONS_LIST(),
+  // 📊 หน้า PM ชั้น 2–3 (2026-12-23) — มีตัวเลขเงินทั้งชุด ต้องล็อกอินเสมอ
+  ...PM_ACTIONS_LIST(),
 ]);
+
+function PM_ACTIONS_LIST(): string[] {
+  return ['pm_bundle', 'pm_approve_pr', 'pm_cancel_pr', 'pm_create_po', 'pm_cancel_po', 'pm_set_po_paid',
+    'pm_set_milestone', 'pm_add_cash_entry', 'pm_delete_cash_entry'];
+}
+
+function SITE_ACTIONS_LIST(): string[] {
+  return ['site_bundle', 'site_tasks', 'site_tick_task', 'site_create_pr', 'site_receive_pr',
+    'site_create_issue', 'site_close_issue', 'site_list_issues', 'site_set_check'];
+}
+
+// ── 🔒 โครงการที่ตั้ง settings.require_login = true (เริ่มใช้ 2026-12-23) ──
+// ทุกคำสั่งที่ระบุ project_id ของโครงการนั้น ต้องมีบัตรผ่าน — แม้ ALLOW_ANON_READ ยังเปิดอยู่
+// ⚠️ เปิดเป็นรายโครงการ (opt-in) — บ้านคุณโบว์และโครงการเดิมไม่มีค่านี้ จึงทำงานเหมือนเดิมเป๊ะ
+const loginProjectCache = new Map<string, { v: boolean; t: number }>();
+export function settingsRequireLogin(raw: unknown): boolean {
+  if (!raw) return false;
+  try {
+    const s = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return !!(s && (s as Record<string, unknown>).require_login === true);
+  } catch {
+    return false;
+  }
+}
+async function projectRequiresLogin(env: Env, pid: string): Promise<boolean> {
+  if (!pid) return false; // ทุกโครงการอ่านค่าจาก projects.settings (ไม่ฝังรหัสโครงการในโค้ด)
+  const hit = loginProjectCache.get(pid);
+  if (hit && Date.now() - hit.t < 60_000) return hit.v;
+  let v = false;
+  try {
+    const row = await env.DB.prepare('SELECT settings FROM projects WHERE project_id = ?').bind(pid).first<{ settings: string }>();
+    v = settingsRequireLogin(row?.settings);
+  } catch {
+    v = false;
+  }
+  loginProjectCache.set(pid, { v, t: Date.now() });
+  return v;
+}
 
 // client เรียกได้เฉพาะ whitelist (Code.js:242)
 // ⚠️ 2026-12-22: เหลือแค่หน้าเจ้าบ้านใหม่ — ตัด client_get_milestones/payments (ตัวเลขเงิน) ออก
@@ -102,7 +147,6 @@ addCap('READ', [
   'get_saved_summary', 'get_today_stats', 'get_daily_bundle',
   'get_all_staff', 'get_project_staff', 'get_project_teams', 'get_projects',
   'get_eval_config', 'get_evals', 'get_eval_summary',
-  'get_inventory_summary', 'get_client_finance', 'get_contract_files',
   'suggest_task_from_log', 'parse_activity_text', 'parse_material_log',
   'scan_bill', 'detect_unknowns', 'login', 'login_google', 'get_me',
   'check_stock_for_items', 'get_notifications', 'get_gallery',
@@ -142,6 +186,14 @@ addCap('TOUR', [
   'tour_delete_version', 'tour_restore_version',
   'tour_purge',
 ]);
+// 🦺 หน้างาน SE ชั้น 1 — ดู = READ · ติ๊ก/ปัญหา/เช็กลิสต์ = OPS · ขอของ/รับของ = PROCURE
+addCap('READ', ['site_bundle', 'site_tasks', 'site_list_issues']);
+addCap('OPS', ['site_tick_task', 'site_create_issue', 'site_close_issue', 'site_set_check']);
+addCap('PROCURE', ['site_create_pr', 'site_receive_pr']);
+// 📊 หน้า PM ชั้น 2–3 — ภาพรวม/ใบสั่งซื้อ/งวด/เงินสด มีตัวเลขเงิน = FINANCE · อนุมัติ/ยกเลิกใบขอซื้อ = MANAGE
+addCap('FINANCE', ['pm_bundle', 'pm_create_po', 'pm_cancel_po', 'pm_set_po_paid',
+  'pm_set_milestone', 'pm_add_cash_entry', 'pm_delete_cash_entry']);
+addCap('MANAGE', ['pm_approve_pr', 'pm_cancel_pr']);
 addCap('PROCURE', [
   'create_material', 'update_material', 'deactivate_material',
   'delete_material', 'update_material_prices', 'receive_material',
@@ -198,6 +250,12 @@ addCap('MANAGE', [
   'delete_qc_inspection', 'restore_qc_inspection',
 ]);
 addCap('FINANCE', ['create_payment', 'update_payment_info']);
+// 🔒 2026-12-23: คำสั่งอ่านที่มีตัวเลขเงิน — ย้ายมาจาก READ (ดูหมายเหตุที่ TOKEN_REQUIRED)
+//   get_client_finance   = สัญญาเจ้าบ้าน (มูลค่า/ยอดรับแล้ว) + งวด (ยอด/ยอดรับ) + ลิงก์สลิป/ไฟล์สัญญา
+//   get_contract_files   = ลิงก์ไฟล์สัญญา (เอกสารมีราคา)
+//   get_inventory_summary = มูลค่าวัสดุรับ/เบิก/คงเหลือเป็นบาท (ต้นทุนภายใน)
+export const FINANCE_READ = new Set<string>(['get_client_finance', 'get_contract_files', 'get_inventory_summary']);
+addCap('FINANCE', [...FINANCE_READ]);
 // 🏠 หน้าเจ้าบ้าน: คัดรูป + ออก/ยกเลิกรหัสเข้าบ้าน = เรื่องภาพลักษณ์ต่อลูกค้า → ระดับหัวหน้า (เหมือน set_photo_consent)
 addCap('MANAGE', [
   'client_photo_add', 'client_photo_update', 'client_photo_remove',
@@ -276,6 +334,9 @@ export async function authorize(
     if (TOKEN_REQUIRED.has(action)) {
       throw new Error('ต้องเข้าสู่ระบบด้วยบัญชี Google ก่อนจึงจะทำรายการนี้ได้');
     }
+    if (await projectRequiresLogin(env, String(p.project_id || '').trim())) {
+      throw new Error('โครงการนี้ต้องเข้าสู่ระบบด้วยบัญชี Google ก่อน');
+    }
     if (ALWAYS_OPEN.has(action)) return { actor: null };
     requireRole(action, p.role as string | undefined);
     return { actor: null };
@@ -285,6 +346,11 @@ export async function authorize(
   if (!payload) throw new Error('เซสชันหมดอายุ — กรุณาเข้าสู่ระบบใหม่');
 
   const role = payload.role || 'foreman';
+
+  // 🔒 คำสั่งอ่านตัวเลขเงิน: ต้องบอกโครงการเสมอ — ไม่งั้นด่าน project scope ด้านล่างจะถูกข้าม (เช็คเฉพาะเมื่อมี pid)
+  if (FINANCE_READ.has(action) && !String(p.project_id ?? '').trim()) {
+    throw new Error('ต้องระบุโครงการ (project_id) สำหรับ ' + action);
+  }
 
   // creator/owner = ทำได้ทุกอย่าง
   if (role === 'creator' || role === 'owner') return { actor: payload };
@@ -336,6 +402,11 @@ export async function authorize(
   }
 
   return { actor: payload };
+}
+
+// ใช้ในชุดทดสอบ: action นี้ต้องใช้สิทธิ์อะไร (ไม่มี = ยังไม่ map)
+export function actionCap(action: string): string | undefined {
+  return ACTION_CAP[action];
 }
 
 // tour.ts ใช้ถามว่า "คนนี้เป็นหัวหน้าไหม" เพื่อข้ามการตรวจความเป็นเจ้าของ

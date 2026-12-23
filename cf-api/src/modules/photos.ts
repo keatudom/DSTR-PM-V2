@@ -11,7 +11,7 @@
 //   upload คืน url เป็น R2 /media/<key> แทน Drive url (BLUEPRINT §4 — ไฟล์ใหม่เข้า R2, ลิงก์เก่าคงเดิม)
 // ============================================================
 import type { Env } from '../lib/env.ts';
-import { queryAll, queryFirst, exec, pidOf, fmtDate, fmtDateTime, blankNulls } from '../lib/db.ts';
+import { queryAll, queryFirst, exec, pidOf, projectScope, fmtDate, fmtDateTime, blankNulls } from '../lib/db.ts';
 import { nextId } from '../lib/ids.ts';
 import { nowStr, todayStr } from '../lib/time.ts';
 import { putMedia, decodeDataUrl } from '../lib/r2.ts';
@@ -88,6 +88,12 @@ export async function deleteTaskPhoto(env: Env, p: Record<string, unknown>): Pro
 // ── contract files / payment slips (D1 read/delete) ──
 export async function getContractFiles(env: Env, p: Record<string, unknown>): Promise<unknown> {
   if (!p.contract_id) throw new Error('contract_id required');
+  // 🔒 2026-12-23: สัญญาต้องอยู่ในโครงการที่ขอ — ด่านสิทธิ์ตรวจ "โครงการ" แต่คำสั่งนี้เลือกด้วย contract_id
+  //    ถ้าไม่ตรวจตรงนี้ PM โครงการ A ส่ง project_id ของตัวเอง + contract_id ของโครงการ B ก็ได้ไฟล์สัญญา B
+  const scope = projectScope(pidOf(p), 'project_id');
+  const owner = await queryFirst<Record<string, unknown>>(env,
+    `SELECT contract_id FROM contracts WHERE contract_id = ? AND ${scope.sql}`, p.contract_id, ...scope.binds);
+  if (!owner) throw new Error('ไม่พบสัญญานี้ในโครงการที่ระบุ');
   const files = (await queryAll<Record<string, unknown>>(env, 'SELECT * FROM contract_files WHERE contract_id = ?', p.contract_id))
     .map((f) => ({ file_id: f.file_id, contract_id: f.contract_id, url: f.url, drive_id: f.drive_id, name: f.name || '', file_type: f.file_type || 'file', uploaded_at: fmtDateTime(f.uploaded_at) }));
   return { files };
