@@ -26,7 +26,7 @@ function actorOf(p: Record<string, unknown>): TokenPayload | null {
 
 // ── getAll ‼raw (Code.js:621) — aggregate dashboard เก่า (คืน raw ไม่ห่อ {ok,data}) ──
 export async function getAll(env: Env, p: Record<string, unknown>): Promise<unknown> {
-  const projectId = String(p.project_id || 'bow-house');
+  const projectId = pidOf(p); // 🔒 ไม่เดาโครงการเมื่อไม่ระบุ (2026-12-23)
   return {
     ffs: await getFFList(env, projectId),
     tasks: await getTasksAsObjects(env, null, projectId),
@@ -414,7 +414,9 @@ export async function deleteFF(env: Env, p: Record<string, unknown>): Promise<un
 // clone_project (projects_wizard.gs:326)
 export async function cloneProject(env: Env, p: Record<string, unknown>): Promise<unknown> {
   const target = String(p.target_project_id || p.project_id || '').trim();
-  const source = String(p.source_project_id || 'bow-house').trim();
+  // 🔒 2026-12-23: ต้องระบุโครงการต้นแบบเอง (หน้าเว็บส่งมาเสมอ) — ไม่ฝังรหัสโครงการลูกค้าในโค้ด
+  const source = String(p.source_project_id || '').trim();
+  if (!source) throw new Error('source_project_id ต้องระบุ');
   const includeTasks = !(p.include_tasks === false || p.include_tasks === 'false' || p.include_tasks === '0');
   if (!target) throw new Error('target_project_id ต้องระบุ');
   if (target === source) throw new Error('target และ source ต้องไม่ใช่อันเดียวกัน');

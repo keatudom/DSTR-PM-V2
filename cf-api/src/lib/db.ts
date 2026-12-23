@@ -53,9 +53,14 @@ export function toBool(v: unknown): boolean {
   return !(v === false || v === 'FALSE' || v === 'false' || v === 0 || v === '0' || v === '' || v == null);
 }
 
-// project_id ของ request (แทน _getCurrentProjectId_() || 'bow-house' เดิม)
+// project_id ของ request (แทน _getCurrentProjectId_() || <โครงการแรก> เดิม)
+// 🔒 2026-12-23: เลิก "เดา" โครงการเมื่อคำขอไม่ระบุ — เดิมตกไปเป็นบ้านลูกค้าจริงหลังแรก
+//    ทำให้คนที่ยิงคำสั่งตรงโดยไม่ส่ง project_id ได้ข้อมูลบ้านหลังนั้นไปเงียบๆ (และเขียนผิดโครงการได้)
+//    หน้าเว็บทุกหน้าแนบ project_id ให้เองอยู่แล้ว (js/api.js _injectProjectId) → ไม่กระทบการใช้งานปกติ
 export function pidOf(p: Record<string, unknown>): string {
-  return String(p.project_id ?? '').trim() || 'bow-house';
+  const pid = String(p.project_id ?? '').trim();
+  if (!pid) throw new Error('ต้องระบุโครงการ (project_id)');
+  return pid;
 }
 
 // project scope SQL — เทียบ _filterByProject_ (projects_filter.gs:30)

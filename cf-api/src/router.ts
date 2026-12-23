@@ -4,6 +4,7 @@
 // Session 2 เพิ่ม case ที่เหลือจาก INVENTORY.md
 // ============================================================
 import type { Env } from './lib/env.ts';
+import { pidOf } from './lib/db.ts';
 import * as auth from './modules/auth.ts';
 import * as checkin from './modules/checkin.ts'; // Session 2 — โมดูล 1
 import * as ffTasks from './modules/ff_tasks.ts'; // Session 2 — โมดูล 2
@@ -407,7 +408,7 @@ export async function route(env: Env, action: string, p: Record<string, unknown>
 
     // 📅 แผนไทม์ไลน์ (Gantt) รายโครงการ — ย้ายออกจาก CONFIG.GANTT_PLAN (2026-08-29)
     case 'get_ff_plans':
-      return ffPlans.getFFPlans(env, String(p.project_id || 'bow-house'));
+      return ffPlans.getFFPlans(env, pidOf(p)); // 🔒 ไม่เดาโครงการ (2026-12-23)
     case 'save_ff_plan':
       return ffPlans.saveFFPlan(env, p);
     case 'delete_ff_plan':

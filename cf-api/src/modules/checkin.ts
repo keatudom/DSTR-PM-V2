@@ -11,7 +11,7 @@
 // ============================================================
 import type { Env } from '../lib/env.ts';
 import type { TokenPayload } from '../lib/auth.ts';
-import { queryAll, queryFirst, exec } from '../lib/db.ts';
+import { queryAll, queryFirst, exec, pidOf as sharedPidOf } from '../lib/db.ts';
 import { nextId } from '../lib/ids.ts';
 import { nowStr } from '../lib/time.ts';
 import { autoLog } from '../lib/activity.ts';
@@ -27,9 +27,8 @@ const DEFAULT_RADIUS_M = 150;
 const TZ_OFFSET_MS = 7 * 60 * 60 * 1000; // Asia/Bangkok
 
 // ── helpers ──
-function pidOf(p: Record<string, unknown>): string {
-  return String(p.project_id ?? '').trim() || 'bow-house';
-}
+// 🔒 2026-12-23: ใช้ตัวกลางใน lib/db (ไม่เดาโครงการเมื่อไม่ระบุ) — เดิมก๊อปตรรกะ fallback มาไว้ที่นี่อีกชุด
+const pidOf = sharedPidOf;
 function thaiDate(ts: number): string {
   return new Date(ts + TZ_OFFSET_MS).toISOString().slice(0, 10);
 }
