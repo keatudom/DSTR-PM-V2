@@ -87,7 +87,7 @@ export function settingsRequireLogin(raw: unknown): boolean {
   }
 }
 async function projectRequiresLogin(env: Env, pid: string): Promise<boolean> {
-  if (!pid || pid === 'bow-house') return false;
+  if (!pid) return false; // ทุกโครงการอ่านค่าจาก projects.settings (ไม่ฝังรหัสโครงการในโค้ด)
   const hit = loginProjectCache.get(pid);
   if (hit && Date.now() - hit.t < 60_000) return hit.v;
   let v = false;
