@@ -54,7 +54,42 @@ export const TOKEN_REQUIRED = new Set<string>([
   'client_get_home',
   'client_photo_add', 'client_photo_update', 'client_photo_remove',
   'client_access_get', 'client_access_create', 'client_access_revoke',
+  // 🦺 หน้างาน SE ชั้น 1 (2026-12-23) — ของใหม่ทั้งชุด เริ่มด้วยล็อกอิน Google เลย ไม่สร้างหนี้ใหม่
+  ...SITE_ACTIONS_LIST(),
 ]);
+
+function SITE_ACTIONS_LIST(): string[] {
+  return ['site_bundle', 'site_tasks', 'site_tick_task', 'site_create_pr', 'site_receive_pr',
+    'site_create_issue', 'site_close_issue', 'site_list_issues', 'site_set_check'];
+}
+
+// ── 🔒 โครงการที่ตั้ง settings.require_login = true (เริ่มใช้ 2026-12-23) ──
+// ทุกคำสั่งที่ระบุ project_id ของโครงการนั้น ต้องมีบัตรผ่าน — แม้ ALLOW_ANON_READ ยังเปิดอยู่
+// ⚠️ เปิดเป็นรายโครงการ (opt-in) — บ้านคุณโบว์และโครงการเดิมไม่มีค่านี้ จึงทำงานเหมือนเดิมเป๊ะ
+const loginProjectCache = new Map<string, { v: boolean; t: number }>();
+export function settingsRequireLogin(raw: unknown): boolean {
+  if (!raw) return false;
+  try {
+    const s = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return !!(s && (s as Record<string, unknown>).require_login === true);
+  } catch {
+    return false;
+  }
+}
+async function projectRequiresLogin(env: Env, pid: string): Promise<boolean> {
+  if (!pid || pid === 'bow-house') return false;
+  const hit = loginProjectCache.get(pid);
+  if (hit && Date.now() - hit.t < 60_000) return hit.v;
+  let v = false;
+  try {
+    const row = await env.DB.prepare('SELECT settings FROM projects WHERE project_id = ?').bind(pid).first<{ settings: string }>();
+    v = settingsRequireLogin(row?.settings);
+  } catch {
+    v = false;
+  }
+  loginProjectCache.set(pid, { v, t: Date.now() });
+  return v;
+}
 
 // client เรียกได้เฉพาะ whitelist (Code.js:242)
 // ⚠️ 2026-12-22: เหลือแค่หน้าเจ้าบ้านใหม่ — ตัด client_get_milestones/payments (ตัวเลขเงิน) ออก
@@ -142,6 +177,10 @@ addCap('TOUR', [
   'tour_delete_version', 'tour_restore_version',
   'tour_purge',
 ]);
+// 🦺 หน้างาน SE ชั้น 1 — ดู = READ · ติ๊ก/ปัญหา/เช็กลิสต์ = OPS · ขอของ/รับของ = PROCURE
+addCap('READ', ['site_bundle', 'site_tasks', 'site_list_issues']);
+addCap('OPS', ['site_tick_task', 'site_create_issue', 'site_close_issue', 'site_set_check']);
+addCap('PROCURE', ['site_create_pr', 'site_receive_pr']);
 addCap('PROCURE', [
   'create_material', 'update_material', 'deactivate_material',
   'delete_material', 'update_material_prices', 'receive_material',
@@ -275,6 +314,9 @@ export async function authorize(
     // ปิดเฉพาะกลุ่มอันตรายก่อน แม้ยังเปิด anonymous อยู่ (ดูหมายเหตุที่ TOKEN_REQUIRED)
     if (TOKEN_REQUIRED.has(action)) {
       throw new Error('ต้องเข้าสู่ระบบด้วยบัญชี Google ก่อนจึงจะทำรายการนี้ได้');
+    }
+    if (await projectRequiresLogin(env, String(p.project_id || '').trim())) {
+      throw new Error('โครงการนี้ต้องเข้าสู่ระบบด้วยบัญชี Google ก่อน');
     }
     if (ALWAYS_OPEN.has(action)) return { actor: null };
     requireRole(action, p.role as string | undefined);

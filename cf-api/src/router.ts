@@ -23,11 +23,32 @@ import * as gallery from './modules/gallery.ts'; // ★ คลังรูปภ
 import * as content from './modules/content.ts'; // ★ ท่อคอนเทนต์ สถานี 2-4 (2026-08-13)
 import * as tour from './modules/tour.ts'; // ★ เดินดูหน้างาน 360 (2026-08-18)
 import * as ffPlans from './modules/ff_plans.ts'; // ★ แผนไทม์ไลน์รายโครงการ (2026-08-29)
+import * as site from './modules/site.ts'; // ★ หน้างาน SE ชั้น 1 (2026-12-23)
 
 export async function route(env: Env, action: string, p: Record<string, unknown>): Promise<unknown> {
   switch (action) {
     case 'ping':
       return { pong: true, time: new Date().toISOString() };
+
+    // 🦺 SITE — หน้างาน SE ชั้น 1 (งานวันนี้ · ติ๊กพร้อมรูป · ขอของ · รับของ · ปัญหา · เช็กลิสต์นิติ)
+    case 'site_bundle':
+      return site.siteBundle(env, p);
+    case 'site_tasks':
+      return site.siteTasks(env, p);
+    case 'site_tick_task':
+      return site.siteTickTask(env, p);
+    case 'site_create_pr':
+      return site.createPr(env, p);
+    case 'site_receive_pr':
+      return site.receivePr(env, p);
+    case 'site_create_issue':
+      return site.createIssue(env, p);
+    case 'site_close_issue':
+      return site.closeIssue(env, p);
+    case 'site_list_issues':
+      return site.listIssues(env, p);
+    case 'site_set_check':
+      return site.setDailyCheck(env, p);
 
     // 📊 getAll ‼raw (Code.js:621) — aggregate สำหรับ dashboard เก่า — Session 2
     case 'getAll':
