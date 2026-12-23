@@ -532,6 +532,7 @@ export async function parseMaterialLog(env: Env, p: Record<string, unknown>): Pr
 
 // ── confirm_material_log (Code.js:1417) ──
 export async function confirmMaterialLog(env: Env, p: Record<string, unknown>): Promise<unknown> {
+  // 🔒 2026-12-23: ส่ง project_id ต่อให้ รับ/เบิก/นับ — เดิมไม่ส่ง → ตกไปลงโครงการแรกเงียบๆ (ตอนนี้ pidOf ไม่เดาแล้ว)
   let items = p.items as unknown;
   if (typeof items === 'string') items = JSON.parse(items);
   const list = (items || []) as Record<string, unknown>[];
@@ -540,11 +541,11 @@ export async function confirmMaterialLog(env: Env, p: Record<string, unknown>): 
     try {
       let result: unknown;
       if (item.type === 'รับ') {
-        result = await receiveMaterial(env, { material_id: item.material_id, quantity: item.quantity, unit_price: item.unit_price || 0, supplier_id: item.supplier_id || '', receipt_no: item.receipt_no || '', notes: '[Quick Log] ' + (item.raw_text || ''), created_by: item.created_by || 'ST02', __actor: p.__actor });
+        result = await receiveMaterial(env, { material_id: item.material_id, quantity: item.quantity, unit_price: item.unit_price || 0, supplier_id: item.supplier_id || '', receipt_no: item.receipt_no || '', notes: '[Quick Log] ' + (item.raw_text || ''), created_by: item.created_by || 'ST02', project_id: p.project_id, __actor: p.__actor });
       } else if (item.type === 'เบิก') {
-        result = await withdrawMaterial(env, { material_id: item.material_id, quantity: item.quantity, contractor_id: item.contractor_id, ff_code: item.ff_code || '', notes: '[Quick Log] ' + (item.raw_text || ''), force: item.force || false, created_by: item.created_by || 'ST02', __actor: p.__actor });
+        result = await withdrawMaterial(env, { material_id: item.material_id, quantity: item.quantity, contractor_id: item.contractor_id, ff_code: item.ff_code || '', notes: '[Quick Log] ' + (item.raw_text || ''), force: item.force || false, created_by: item.created_by || 'ST02', project_id: p.project_id, __actor: p.__actor });
       } else if (item.type === 'นับ') {
-        result = await countMaterial(env, { material_id: item.material_id, new_stock: item.quantity, notes: '[Quick Log] ' + (item.raw_text || ''), trigger_source: 'quick_log', created_by: item.created_by || 'ST02', __actor: p.__actor });
+        result = await countMaterial(env, { material_id: item.material_id, new_stock: item.quantity, notes: '[Quick Log] ' + (item.raw_text || ''), trigger_source: 'quick_log', created_by: item.created_by || 'ST02', project_id: p.project_id, __actor: p.__actor });
       } else {
         throw new Error('Unknown type: ' + item.type);
       }

@@ -41,9 +41,12 @@ export const TOKEN_REQUIRED = new Set<string>([
   'updatePayment', 'create_payment', 'update_payment_info',
   'upload_payment_slip', 'delete_payment_slip',
   'upload_contract_file', 'delete_contract_file',
-  //   ⚠️ ไม่ใส่ get_client_finance ตรงนี้ — แดชบอร์ดเรียกทุกครั้งที่เปิดหน้า
-  //      ถ้าปิดตอนนี้ แท็บการเงินจะว่างเงียบๆ สำหรับคนที่ล็อกอินด้วยรหัสผ่านรวม
-  //      → ปิดพร้อมกันตอนตัดยอดให้ทุกคนใช้ Google login
+  //   🔒 2026-12-23: คำสั่ง "อ่าน" ที่คืนตัวเลขเงินจริง — เดิมอยู่ READ และเปิดให้คนไม่ล็อกอินเรียกได้
+  //      (ALLOW_ANON_READ ยังเปิด → ใครรู้ที่อยู่ Worker ก็อ่านมูลค่าสัญญา/งวด/ยอดรับจ่ายได้)
+  //      → ย้ายไป FINANCE + ต้องมีบัตรผ่าน + ต้องระบุโครงการ (ดู FINANCE_READ ด้านล่าง)
+  //      ผลข้างเคียงที่ตั้งใจ: คนล็อกอินด้วยรหัสผ่านรวม/บทบาทที่ไม่มี FINANCE จะเห็นแท็บการเงิน
+  //      และการ์ดมูลค่าวัสดุในแดชบอร์ดเป็นข้อความ "ต้องเข้าสู่ระบบ" แทนตัวเลข (มติ "เงินเห็นเฉพาะ FINANCE")
+  'get_client_finance', 'get_contract_files', 'get_inventory_summary',
   // ยิงข้อความเข้ากลุ่ม LINE ของบริษัท
   '_run_line_digest', '_run_ops_digest', '_run_weekly_digest',
   // เสียเงินค่า AI ทุกครั้งที่กด
@@ -102,7 +105,6 @@ addCap('READ', [
   'get_saved_summary', 'get_today_stats', 'get_daily_bundle',
   'get_all_staff', 'get_project_staff', 'get_project_teams', 'get_projects',
   'get_eval_config', 'get_evals', 'get_eval_summary',
-  'get_inventory_summary', 'get_client_finance', 'get_contract_files',
   'suggest_task_from_log', 'parse_activity_text', 'parse_material_log',
   'scan_bill', 'detect_unknowns', 'login', 'login_google', 'get_me',
   'check_stock_for_items', 'get_notifications', 'get_gallery',
@@ -198,6 +200,12 @@ addCap('MANAGE', [
   'delete_qc_inspection', 'restore_qc_inspection',
 ]);
 addCap('FINANCE', ['create_payment', 'update_payment_info']);
+// 🔒 2026-12-23: คำสั่งอ่านที่มีตัวเลขเงิน — ย้ายมาจาก READ (ดูหมายเหตุที่ TOKEN_REQUIRED)
+//   get_client_finance   = สัญญาเจ้าบ้าน (มูลค่า/ยอดรับแล้ว) + งวด (ยอด/ยอดรับ) + ลิงก์สลิป/ไฟล์สัญญา
+//   get_contract_files   = ลิงก์ไฟล์สัญญา (เอกสารมีราคา)
+//   get_inventory_summary = มูลค่าวัสดุรับ/เบิก/คงเหลือเป็นบาท (ต้นทุนภายใน)
+export const FINANCE_READ = new Set<string>(['get_client_finance', 'get_contract_files', 'get_inventory_summary']);
+addCap('FINANCE', [...FINANCE_READ]);
 // 🏠 หน้าเจ้าบ้าน: คัดรูป + ออก/ยกเลิกรหัสเข้าบ้าน = เรื่องภาพลักษณ์ต่อลูกค้า → ระดับหัวหน้า (เหมือน set_photo_consent)
 addCap('MANAGE', [
   'client_photo_add', 'client_photo_update', 'client_photo_remove',
@@ -285,6 +293,11 @@ export async function authorize(
   if (!payload) throw new Error('เซสชันหมดอายุ — กรุณาเข้าสู่ระบบใหม่');
 
   const role = payload.role || 'foreman';
+
+  // 🔒 คำสั่งอ่านตัวเลขเงิน: ต้องบอกโครงการเสมอ — ไม่งั้นด่าน project scope ด้านล่างจะถูกข้าม (เช็คเฉพาะเมื่อมี pid)
+  if (FINANCE_READ.has(action) && !String(p.project_id ?? '').trim()) {
+    throw new Error('ต้องระบุโครงการ (project_id) สำหรับ ' + action);
+  }
 
   // creator/owner = ทำได้ทุกอย่าง
   if (role === 'creator' || role === 'owner') return { actor: payload };

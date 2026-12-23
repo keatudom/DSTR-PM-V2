@@ -668,8 +668,11 @@
       state.data=data; state.materials=data.materials||[]; state.contractors=data.contractors||[];
       buildWeights();
 
-      API.getInventorySummary().then(res=>{ if(res.ok&&res.data){state.inventory=res.data; renderInventory();} }).catch(()=>{});
-      API.getClientFinance().then(res=>{ if(res.ok&&res.data){state.clientFinance=res.data; renderClientFinance(); renderKPIs(); renderSetupCard();} }).catch(()=>{});
+      // 🔒 2026-12-23: 2 คำสั่งนี้มีตัวเลขเงิน → ต้องล็อกอิน Google + มีสิทธิ์การเงิน (FINANCE)
+      //    ไม่ผ่าน = แสดงข้อความบอกเหตุผล แทนการค้าง "กำลังโหลด..." หรือว่างเงียบๆ
+      const _finLocked=(id,res)=>{ const el=document.getElementById(id); if(!el) return; el.innerHTML='<div class="inv-empty">🔒 ส่วนนี้มีตัวเลขเงิน — ต้องเข้าสู่ระบบด้วยบัญชี Google ที่มีสิทธิ์การเงิน</div>'; if(res&&res.error) console.warn('[finance]',res.error); };
+      API.getInventorySummary().then(res=>{ if(res.ok&&res.data){state.inventory=res.data; renderInventory();} else _finLocked('invSummary',res); }).catch(()=>{});
+      API.getClientFinance().then(res=>{ if(res.ok&&res.data){state.clientFinance=res.data; renderClientFinance(); renderKPIs(); renderSetupCard();} else _finLocked('cfBody',res); }).catch(()=>{});
       API.getTeams().then(res=>{ if(res.ok&&Array.isArray(res.data)) state.teams=res.data; }).catch(()=>{});
       API.getEvals().then(res=>{ if(res.ok&&Array.isArray(res.data)){ state.evals=res.data; renderEvals(); } }).catch(()=>{});
       API.getEvalConfig().then(res=>{ if(res.ok&&res.data) state.evalConfig=res.data; }).catch(()=>{});
