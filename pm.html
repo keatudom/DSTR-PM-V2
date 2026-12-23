@@ -395,7 +395,7 @@
         var st = m.status === 'paid' ? chip('ok', '✓ รับเงินแล้ว ' + thd(m.paid_date)) : m.status === 'claimed' ? chip('info', 'เบิกแล้ว รอรับเงิน') : m.ready ? chip('ok', '✓ พร้อมเบิก') : chip('', '◷ งานยังไม่ครบ');
         var act = m.status === 'pending' ? '<button class="pill-btn' + (m.ready ? ' gold' : '') + '" data-claim="' + esc(m.milestone_id) + '">เบิกงวด</button>' :
           m.status === 'claimed' ? '<button class="pill-btn gold" data-paid="' + esc(m.milestone_id) + '">บันทึกรับเงิน</button><button class="pill-btn" data-unclaim="' + esc(m.milestone_id) + '">ย้อน</button>' : '';
-        return '<tr><td><b>' + esc(m.name) + '</b>' + (m.condition ? '<div class="mut" style="font-size:13px">' + esc(m.condition) + '</div>' : '') + '</td><td class="r num">' + esc(m.pct) + '</td><td class="r num">' + money(m.amount) + '</td>' +
+        return '<tr><td style="min-width:220px"><b>' + esc(m.name) + '</b>' + (m.condition ? '<div class="mut" style="font-size:13px">' + esc(m.condition) + '</div>' : '') + '</td><td class="r num">' + (m.pct === '' || m.pct == null || isNaN(+m.pct) ? esc(m.pct) : String(+(+m.pct).toFixed(2))) + '</td><td class="r num">' + money(m.amount) + '</td>' +
           '<td class="num">' + thd(m.plan_date) + '</td><td title="' + esc(m.waiting.map(function (w) { return w.name; }).join(' · ')) + '">' + (m.total ? m.done + '/' + m.total : '<span class="mut">ยังไม่ผูก</span>') + '</td><td>' + st + '</td><td>' + act + '</td></tr>';
       }).join('') + '</tbody></table></div></div>';
     // เงินสด
