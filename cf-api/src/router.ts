@@ -24,6 +24,7 @@ import * as content from './modules/content.ts'; // ★ ท่อคอนเท
 import * as tour from './modules/tour.ts'; // ★ เดินดูหน้างาน 360 (2026-08-18)
 import * as ffPlans from './modules/ff_plans.ts'; // ★ แผนไทม์ไลน์รายโครงการ (2026-08-29)
 import * as site from './modules/site.ts'; // ★ หน้างาน SE ชั้น 1 (2026-12-23)
+import * as pm from './modules/pm.ts'; // ★ หน้า PM ชั้น 2–3 (2026-12-23)
 
 export async function route(env: Env, action: string, p: Record<string, unknown>): Promise<unknown> {
   switch (action) {
@@ -49,6 +50,26 @@ export async function route(env: Env, action: string, p: Record<string, unknown>
       return site.listIssues(env, p);
     case 'site_set_check':
       return site.setDailyCheck(env, p);
+
+    // 📊 PM — ภาพรวม · งวดที่เบิกได้ · ใบขอซื้อ→ใบสั่งซื้อ→จ่าย · เงินสดจริงเทียบแผน · ต้นทุนจริงเทียบประเมิน
+    case 'pm_bundle':
+      return pm.pmBundle(env, p);
+    case 'pm_approve_pr':
+      return pm.approvePr(env, p);
+    case 'pm_cancel_pr':
+      return pm.cancelPr(env, p);
+    case 'pm_create_po':
+      return pm.createPo(env, p);
+    case 'pm_cancel_po':
+      return pm.cancelPo(env, p);
+    case 'pm_set_po_paid':
+      return pm.setPoPaid(env, p);
+    case 'pm_set_milestone':
+      return pm.setMilestone(env, p);
+    case 'pm_add_cash_entry':
+      return pm.addCashEntry(env, p);
+    case 'pm_delete_cash_entry':
+      return pm.deleteCashEntry(env, p);
 
     // 📊 getAll ‼raw (Code.js:621) — aggregate สำหรับ dashboard เก่า — Session 2
     case 'getAll':

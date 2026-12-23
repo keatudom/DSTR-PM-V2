@@ -56,7 +56,14 @@ export const TOKEN_REQUIRED = new Set<string>([
   'client_access_get', 'client_access_create', 'client_access_revoke',
   // 🦺 หน้างาน SE ชั้น 1 (2026-12-23) — ของใหม่ทั้งชุด เริ่มด้วยล็อกอิน Google เลย ไม่สร้างหนี้ใหม่
   ...SITE_ACTIONS_LIST(),
+  // 📊 หน้า PM ชั้น 2–3 (2026-12-23) — มีตัวเลขเงินทั้งชุด ต้องล็อกอินเสมอ
+  ...PM_ACTIONS_LIST(),
 ]);
+
+function PM_ACTIONS_LIST(): string[] {
+  return ['pm_bundle', 'pm_approve_pr', 'pm_cancel_pr', 'pm_create_po', 'pm_cancel_po', 'pm_set_po_paid',
+    'pm_set_milestone', 'pm_add_cash_entry', 'pm_delete_cash_entry'];
+}
 
 function SITE_ACTIONS_LIST(): string[] {
   return ['site_bundle', 'site_tasks', 'site_tick_task', 'site_create_pr', 'site_receive_pr',
@@ -181,6 +188,10 @@ addCap('TOUR', [
 addCap('READ', ['site_bundle', 'site_tasks', 'site_list_issues']);
 addCap('OPS', ['site_tick_task', 'site_create_issue', 'site_close_issue', 'site_set_check']);
 addCap('PROCURE', ['site_create_pr', 'site_receive_pr']);
+// 📊 หน้า PM ชั้น 2–3 — ภาพรวม/ใบสั่งซื้อ/งวด/เงินสด มีตัวเลขเงิน = FINANCE · อนุมัติ/ยกเลิกใบขอซื้อ = MANAGE
+addCap('FINANCE', ['pm_bundle', 'pm_create_po', 'pm_cancel_po', 'pm_set_po_paid',
+  'pm_set_milestone', 'pm_add_cash_entry', 'pm_delete_cash_entry']);
+addCap('MANAGE', ['pm_approve_pr', 'pm_cancel_pr']);
 addCap('PROCURE', [
   'create_material', 'update_material', 'deactivate_material',
   'delete_material', 'update_material_prices', 'receive_material',
@@ -378,6 +389,11 @@ export async function authorize(
   }
 
   return { actor: payload };
+}
+
+// ใช้ในชุดทดสอบ: action นี้ต้องใช้สิทธิ์อะไร (ไม่มี = ยังไม่ map)
+export function actionCap(action: string): string | undefined {
+  return ACTION_CAP[action];
 }
 
 // tour.ts ใช้ถามว่า "คนนี้เป็นหัวหน้าไหม" เพื่อข้ามการตรวจความเป็นเจ้าของ

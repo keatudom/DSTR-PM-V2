@@ -1,0 +1,117 @@
+/* ============================================================
+   dstr-pm-theme.css — ธีมกลางแพลตฟอร์ม PM/SE (2026-12-23)
+   ที่มา: Art Bible ที่ Codex ออกแบบจากแดชบอร์ดเจ้าของงาน + แม่แบบแบรนด์ DESIGNTERIOR
+   สองโหมด (เลือกด้วย <html data-mode="...">):
+     dark  = โหมดบริหาร (PM/ผู้บริหาร) — พื้นมืด ทองเป็นสีเน้น
+     light = โหมดหน้างาน (SE) — พื้นครีม หมึกดำ คาราเมล อ่านกลางแดด
+   ⚠️ ไฟล์ใหม่ ใช้เฉพาะหน้าที่ลิงก์เอง (site.html / pm.html) — ไม่แตะ design-system.css ของหน้าเดิม
+   กติกา: พื้นเรียบ ไม่มีเงาฟุ้ง/เรืองแสง/กระจก · เส้น 1px · ทองเฉพาะจุดที่ต้องตัดสินใจ · มุมมน 6–8
+   ============================================================ */
+:root, [data-mode="dark"] {
+  --bg: #0F1115; --panel: #171A21; --panel2: #1E222B; --side: #0B0D11;
+  --line: #2C313C; --tx: #E9E6DF; --tx2: #CBC5BE; --mut: #9A9AA3;
+  --accent: #C9A45C; --accent2: #E6C98A; --on-accent: #17120D;
+  --ok: #5FBF8F; --warn: #E0B050; --risk: #E06C6C; --info: #6FA8DC;
+  --ok-bg: rgba(95,191,143,.12); --warn-bg: rgba(224,176,80,.12); --risk-bg: rgba(224,108,108,.12); --info-bg: rgba(111,168,220,.12);
+  --btn: #E9E6DF; --btn-tx: #0F1115;
+  --input: #12151B;
+  color-scheme: dark;
+}
+[data-mode="light"] {
+  --bg: #F5F2F0; --panel: #FFFFFF; --panel2: #F0ECEA; --side: #17120D;
+  --line: #DFDBD7; --tx: #17120D; --tx2: #372E26; --mut: #6B5F55;
+  --accent: #B08C6A; --accent2: #7D634B; --on-accent: #FFFFFF;
+  --ok: #225C40; --warn: #775021; --risk: #8C352C; --info: #284F70;
+  --ok-bg: #E6F0EA; --warn-bg: #F6EEDF; --risk-bg: #F6E5E2; --info-bg: #E4ECF3;
+  --btn: #17120D; --btn-tx: #F5F2F0;
+  --input: #FFFFFF;
+  color-scheme: light;
+}
+:root {
+  --font: 'Sarabun', Tahoma, sans-serif;
+  --font-logo: Georgia, 'Times New Roman', serif;
+  --r: 8px; --r-sm: 6px;
+  --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px;
+}
+
+/* ── พื้นฐาน ── */
+.dt { margin: 0; background: var(--bg); color: var(--tx); font: 16px/1.5 var(--font); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+.dt *, .dt *::before, .dt *::after { box-sizing: border-box; }
+.dt a { color: var(--accent2); }
+[data-mode="light"] .dt a { color: var(--accent2); }
+.dt h1, .dt h2, .dt h3, .dt p { margin: 0; }
+.dt .logo { font: 700 17px var(--font-logo); letter-spacing: .7px; color: var(--accent2); }
+[data-mode="light"] .dt .logo { color: #E6C98A; }
+.dt .mut { color: var(--mut); }
+.dt .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dt .c-ok { color: var(--ok); } .dt .c-warn { color: var(--warn); } .dt .c-risk { color: var(--risk); } .dt .c-info { color: var(--info); } .dt .c-gold { color: var(--accent); }
+
+/* ── กล่อง / การ์ด ── */
+.dt .box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s3); min-width: 0; }
+.dt .box.decide { border-top: 2px solid var(--accent); }   /* ทองเฉพาะการ์ดที่ต้องตัดสินใจ */
+.dt .box h2 { font-size: 17px; font-weight: 700; color: var(--accent2); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+[data-mode="light"] .dt .box h2 { color: var(--tx); }
+.dt .box h2 small { font-size: 13px; font-weight: 400; color: var(--mut); }
+
+/* ── KPI ── */
+.dt .kpis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); }
+.dt .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; min-width: 0; }
+.dt .kpi.decide { border-top: 2px solid var(--accent); }
+.dt .kpi .l { font-size: 14px; color: var(--mut); }
+.dt .kpi .v { font-size: clamp(22px, 6vw, 28px); font-weight: 700; line-height: 1.3; margin: 2px 0; overflow-wrap: anywhere; } /* ยอดเงินห้ามตัดด้วย … */
+.dt .kpi .s { font-size: 13px; color: var(--tx2); }
+
+/* ── ชิปสถานะ (ข้อความ + สัญลักษณ์ ไม่ใช้สีอย่างเดียว) ── */
+.dt .chip { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; line-height: 1.3; border-radius: 999px; padding: 2px 9px; margin: 2px 4px 2px 0; background: var(--panel2); color: var(--tx2); border: 1px solid var(--line); white-space: nowrap; }
+.dt .chip.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.dt .chip.warn { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+.dt .chip.risk { background: var(--risk-bg); color: var(--risk); border-color: transparent; }
+.dt .chip.info { background: var(--info-bg); color: var(--info); border-color: transparent; }
+
+/* ── ปุ่ม ── */
+.dt .btn { font: 700 15px var(--font); min-height: 44px; min-width: 44px; padding: 0 16px; border-radius: var(--r-sm); border: 1px solid transparent; cursor: pointer; background: var(--btn); color: var(--btn-tx); }
+.dt .btn.ghost { background: transparent; color: var(--tx); border-color: var(--line); }
+.dt .btn.gold { background: var(--accent); color: var(--on-accent); }
+.dt .btn.ok { background: var(--ok); color: #fff; }
+[data-mode="dark"] .dt .btn.ok { color: #0F1115; }
+.dt .btn.sm { min-height: 36px; font-size: 14px; padding: 0 12px; }
+.dt .btn[disabled] { opacity: .5; cursor: default; }
+.dt .btn:focus-visible, .dt .inp:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ── ช่องกรอก ── */
+.dt .inp { width: 100%; font: 16px var(--font); color: var(--tx); background: var(--input); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 10px 12px; min-height: 44px; }
+.dt textarea.inp { min-height: 80px; resize: vertical; }
+.dt label.lb { display: block; font-size: 14px; font-weight: 600; color: var(--tx2); margin: 12px 0 6px; }
+
+/* ── ตาราง (หัวติดบน · คอลัมน์แรกติดซ้าย) ── */
+.dt .tbl-wrap { overflow: auto; max-height: 70vh; border: 1px solid var(--line); border-radius: var(--r); }
+.dt table.tbl { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14px; }
+.dt .tbl th, .dt .tbl td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.dt .tbl th { position: sticky; top: 0; z-index: 2; background: var(--panel2); color: var(--tx2); font-weight: 600; white-space: nowrap; cursor: default; }
+.dt .tbl th[data-sort] { cursor: pointer; }
+.dt .tbl th[data-sort]::after { content: ' ↕'; color: var(--mut); font-size: 11px; }
+.dt .tbl td:first-child, .dt .tbl th:first-child { position: sticky; left: 0; background: var(--panel); z-index: 1; }
+.dt .tbl th:first-child { z-index: 3; background: var(--panel2); }
+.dt .tbl td.r, .dt .tbl th.r { text-align: right; }
+.dt .tbl tr:hover td { background: var(--panel2); }
+.dt .tbl tr.sub td { background: var(--bg); font-size: 13px; color: var(--tx2); }
+
+/* ── แถวรายการ ── */
+.dt .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.dt .row:first-of-type { border-top: 0; }
+.dt .row .grow { flex: 1; min-width: 0; }
+.dt .row .t { font-weight: 600; }
+.dt .row .m { font-size: 13px; color: var(--mut); margin-top: 2px; }
+.dt .empty { text-align: center; color: var(--mut); padding: 18px 10px; border: 1px dashed var(--line); border-radius: var(--r); font-size: 14px; }
+
+/* ── แถบความคืบหน้า ── */
+.dt .bar { height: 10px; background: var(--panel2); border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
+.dt .bar > i { display: block; height: 100%; background: var(--accent); }
+
+/* ── แจ้งเตือนชั่วคราว ── */
+.dt .toast { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); background: var(--tx); color: var(--bg); padding: 11px 16px; border-radius: var(--r); font-size: 15px; z-index: 90; display: none; max-width: 92%; text-align: center; }
+.dt .toast.err { background: var(--risk); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dt *, .dt *::before, .dt *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
