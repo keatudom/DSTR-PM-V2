@@ -1095,6 +1095,10 @@ const API = {
   },
 
   /** ใบลงเวลา รวมต่อคน→ต่อวัน→3 รอบ — { from, to, staff_id?, staff_name? } */
+  // 2026-12-25 วันเข้าหน้างาน แผน vs จริง (นับจากบันทึกเช็คอิน + ทีมช่างเข้าหน้างาน)
+  getSiteAttendance: function(params) {
+    return this.callRead('get_site_attendance', params || {});
+  },
   getTimesheet: function(params) {
     return this.callRead('get_timesheet', params || {});
   },
