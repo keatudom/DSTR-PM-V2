@@ -7,6 +7,7 @@ import type { Env } from './lib/env.ts';
 import { pidOf } from './lib/db.ts';
 import * as auth from './modules/auth.ts';
 import * as checkin from './modules/checkin.ts'; // Session 2 — โมดูล 1
+import * as attendance from './modules/attendance.ts'; // 2026-12-25 วันเข้าหน้างาน แผน vs จริง
 import * as ffTasks from './modules/ff_tasks.ts'; // Session 2 — โมดูล 2
 import * as projects from './modules/projects.ts'; // Session 2 — โมดูล 3
 import * as materials from './modules/materials.ts'; // Session 2 — โมดูล 4
@@ -447,6 +448,8 @@ export async function route(env: Env, action: string, p: Record<string, unknown>
       return checkin.getCheckins(env, p);
     case 'get_timesheet':
       return checkin.getTimesheet(env, p);
+    case 'get_site_attendance':
+      return attendance.getSiteAttendance(env, p);
     case 'get_attendance_all':
       return checkin.getAttendanceAll(env, p);
     case 'update_checkin':

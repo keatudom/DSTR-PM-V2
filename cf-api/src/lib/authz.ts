@@ -33,6 +33,7 @@ export const TOKEN_REQUIRED = new Set<string>([
   'create_staff', 'update_staff', 'get_all_staff', 'set_id_card',
   'assign_project_staff', 'unassign_project_staff',
   'get_attendance_all', 'update_checkin', 'delete_checkin',
+  'get_site_attendance',   // 2026-12-25 สรุปวันเข้าหน้างานรายคน — มีชื่อพนักงาน ต้องล็อกอิน
   // ลบถาวร / ย้อนกลับไม่ได้
   'delete_project', 'tour_purge', 'migrate_drive_photos',
   'delete_ff', 'delete_team', 'delete_daily', 'delete_material',
@@ -194,6 +195,8 @@ addCap('PROCURE', ['site_create_pr', 'site_receive_pr']);
 addCap('FINANCE', ['pm_bundle', 'pm_create_po', 'pm_cancel_po', 'pm_set_po_paid',
   'pm_set_milestone', 'pm_add_cash_entry', 'pm_delete_cash_entry']);
 addCap('MANAGE', ['pm_approve_pr', 'pm_cancel_pr']);
+// 2026-12-25 สรุปวันเข้าหน้างาน แผน vs จริง — ภาพรวมผู้จัดการ (ผูกโครงการ · PM/เจ้าของ/ผู้บริหาร)
+addCap('MANAGE', ['get_site_attendance']);
 addCap('PROCURE', [
   'create_material', 'update_material', 'deactivate_material',
   'delete_material', 'update_material_prices', 'receive_material',
